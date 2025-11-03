@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookHive - Admin User Management</title>
+    <style>
+        /* General Styles (Inherited from Dashboard for consistency) */
+        :root {
+            --primary-color: #264653; /* Dark Slate Blue */
+            --secondary-color: #2a9d8f; /* Teal */
+            --background-color: #eef3f9; /* Lightest Blue/Gray */
+            --card-bg: white;
+            --text-color: #333;
+            --accent-color: #e76f51; /* Coral */
+            --verified-color: #57cc99; /* Mint Green */
+            --suspended-color: #c94444; /* Dark Red */
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        /* --- Sidebar Navigation (Same as Dashboard) --- */
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            background-color: var(--primary-color);
+            color: white;
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding-top: 20px;
+            box-shadow: 4px 0 10px rgba(0, 0, 0, 0.1);
+            overflow-y: auto;
+            z-index: 100;
+        }
+        
+        .sidebar h2 {
+            text-align: center;
+            color: var(--secondary-color);
+            margin-bottom: 30px;
+            padding: 0 15px;
+            font-size: 1.5em;
+        }
+
+        .sidebar nav a {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 15px 25px;
+            border-left: 5px solid transparent;
+            transition: background-color 0.2s, border-left-color 0.2s;
+            font-weight: 500;
+        }
+
+        .sidebar nav a:hover, .sidebar nav a.active {
+            background-color: rgba(42, 157, 143, 0.5);
+            border-left-color: var(--secondary-color);
+            color: var(--secondary-color);
+        }
+        
+        /* --- Main Content Area --- */
+        .main-content {
+            margin-left: 250px;
+            padding: 30px;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin-top: 0;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 10px;
+            margin-bottom: 30px;
+            font-size: 2.2em;
+        }
+
+        /* --- Control Panel (Search/Filter/Add User) --- */
+        .control-panel {
+            background-color: var(--card-bg);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .control-panel input[type="text"], 
+        .control-panel select {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            flex-grow: 1;
+            min-width: 150px;
+        }
+
+        .add-user-btn {
+            background-color: var(--secondary-color);
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+        
+        .add-user-btn:hover {
+            background-color: #21867a;
+        }
+
+        /* --- User Table --- */
+        .user-table-container {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            overflow-x: auto;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .user-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .user-table th, .user-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .user-table th {
+            background-color: var(--primary-color);
+            color: white;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+        }
+
+        .user-table tr:hover {
+            background-color: #f0f4f8;
+        }
+
+        /* Status Badges */
+        .badge {
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.85em;
+            font-weight: bold;
+            display: inline-block;
+        }
+        .badge.verified {
+            background-color: var(--verified-color);
+            color: white;
+        }
+        .badge.unverified {
+            background-color: var(--accent-color);
+            color: white;
+        }
+        .badge.suspended {
+            background-color: var(--suspended-color);
+            color: white;
+        }
+
+        /* Action Buttons */
+        .action-btn {
+            background: none;
+            border: 1px solid var(--secondary-color);
+            color: var(--secondary-color);
+            padding: 5px 10px;
+            margin-right: 5px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s;
+        }
+        .action-btn:hover {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+        
+        .action-btn.suspend {
+            border-color: var(--suspended-color);
+            color: var(--suspended-color);
+        }
+        .action-btn.suspend:hover {
+            background-color: var(--suspended-color);
+            color: white;
+        }
+        
+        /* Responsive Adjustments (Same as Dashboard) */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+            .sidebar nav {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 5px;
+            }
+            .sidebar nav a {
+                border-left: none;
+                border-bottom: 3px solid transparent;
+                padding: 10px 15px;
+            }
+            .main-content {
+                margin-left: 0;
+            }
+            .control-panel {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+<body>
+    
+    <aside class="sidebar" role="navigation" aria-label="Admin Primary Navigation">
+        <h2>BookHive Admin</h2>
+        <nav>
+            <a href="admin-dashboard.html">📊 Dashboard</a>
+            <a href="admin-users.html" class="active">👥 User Management</a>
+            <a href="admin-books.html">📚 Content Management</a>
+            <a href="admin-transactions.html">💵 Transaction Monitoring</a>
+            <a href="admin-reports.html">📈 Analytics & Reports</a>
+            <a href="#" id="logoutBtn" role="button">➡️ Logout</a>
+            <a href="index.html">🏠 User Site</a>
+        </nav>
+    </aside>
+
+    <main class="main-content" id="main-content">
+        <h1>User Management</h1>
+        
+        <section class="control-panel" aria-label="User Filters and Actions">
+            <input type="text" id="userSearch" placeholder="Search by name, email, or ID..." onkeyup="filterUsers()" aria-label="Search users">
+            
+            <select id="statusFilter" onchange="filterUsers()" aria-label="Filter by user status">
+                <option value="">All Statuses</option>
+                <option value="Verified">Verified</option>
+                <option value="Unverified">Unverified</option>
+                <option value="Suspended">Suspended</option>
+            </select>
+            
+            <button class="add-user-btn" onclick="openAddUserModal()">+ Add New User</button>
+        </section>
+
+        <section class="user-table-container" aria-label="List of all registered users">
+            <table class="user-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Joined Date</th>
+                        <th>Listings</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="userTableBody">
+                    </tbody>
+            </table>
+        </section>
+        
+        <div id="modal-placeholder" style="display:none;">
+            <p>Admin Modals for Add/Edit/Suspend actions would be dynamically displayed here.</p>
+        </div>
+    </main>
+
+    <script>
+        // --- Simulated User Data ---
+        const USER_DATA = [
+            { id: 1001, name: "Aarav Sharma", email: "aarav.s@example.com", joined: "2024-08-15", listings: 5, status: "Verified" },
+            { id: 1002, name: "Priya Singh", email: "priya.s@example.com", joined: "2024-09-01", listings: 12, status: "Verified" },
+            { id: 1003, name: "Rajesh Kumar", email: "rajesh.k@example.com", joined: "2024-09-10", listings: 0, status: "Unverified" },
+            { id: 1004, name: "Sneha Reddy", email: "sneha.r@example.com", joined: "2024-09-25", listings: 8, status: "Suspended" },
+            { id: 1005, name: "Vikram Jain", email: "vikram.j@example.com", joined: "2024-10-05", listings: 3, status: "Verified" },
+            { id: 1006, name: "Anjali Gupta", email: "anjali.g@example.com", joined: "2024-10-18", listings: 1, status: "Unverified" },
+            { id: 1007, name: "Kiran Patil", email: "kiran.p@example.com", joined: "2024-10-29", listings: 7, status: "Verified" },
+        ];
+        
+        const userTableBody = document.getElementById('userTableBody');
+
+        // --- Core Functions ---
+
+        // Helper to generate status badge HTML
+        function getStatusBadge(status) {
+            const statusClass = status.toLowerCase();
+            return `<span class="badge ${statusClass}">${status}</span>`;
+        }
+        
+        // Render all users to the table
+        function renderUsers(users) {
+            userTableBody.innerHTML = '';
+            if (users.length === 0) {
+                 userTableBody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 30px;">No users match your filter criteria.</td></tr>';
+                 return;
+            }
+
+            users.forEach(user => {
+                const actionText = user.status === 'Suspended' ? 'Unsuspend' : 'Suspend';
+                const actionClass = user.status === 'Suspended' ? 'unsuspend' : 'suspend';
+                
+                const row = userTableBody.insertRow();
+                row.innerHTML = `
+                    <td>${user.id}</td>
+                    <td>${user.name}</td>
+                    <td>${user.email}</td>
+                    <td>${user.joined}</td>
+                    <td>${user.listings}</td>
+                    <td>${getStatusBadge(user.status)}</td>
+                    <td>
+                        <button class="action-btn" onclick="viewUser(${user.id})">View/Edit</button>
+                        <button class="action-btn ${actionClass}" onclick="toggleSuspend(${user.id}, '${user.status}')">${actionText}</button>
+                    </td>
+                `;
+            });
+        }
+        
+        // Filter and Search Logic
+        window.filterUsers = function() {
+            const searchTerm = document.getElementById('userSearch').value.toLowerCase();
+            const statusFilter = document.getElementById('statusFilter').value;
+            
+            const filtered = USER_DATA.filter(user => {
+                // Search filter (name, email, ID)
+                const searchMatch = (
+                    user.name.toLowerCase().includes(searchTerm) ||
+                    user.email.toLowerCase().includes(searchTerm) ||
+                    String(user.id).includes(searchTerm)
+                );
+                
+                // Status filter
+                const statusMatch = (statusFilter === "" || user.status === statusFilter);
+                
+                return searchMatch && statusMatch;
+            });
+            
+            renderUsers(filtered);
+        }
+
+        // --- Action Simulations ---
+        
+        window.viewUser = function(userId) {
+            const user = USER_DATA.find(u => u.id === userId);
+            if (user) {
+                alert(`Viewing Details for User ID: ${userId}\nName: ${user.name}\nEmail: ${user.email}\nStatus: ${user.status}\n\n(In a real application, a modal would open for editing details.)`);
+            }
+        };
+
+        window.toggleSuspend = function(userId, currentStatus) {
+            const newStatus = currentStatus === 'Suspended' ? 'Verified' : 'Suspended';
+            if (confirm(`Are you sure you want to change User ID ${userId}'s status to: ${newStatus}?`)) {
+                // Update simulated data (find index and update status)
+                const userIndex = USER_DATA.findIndex(u => u.id === userId);
+                if (userIndex !== -1) {
+                    USER_DATA[userIndex].status = newStatus;
+                    // Re-render the filtered list
+                    filterUsers();
+                    alert(`User ${userId} status updated to ${newStatus}.`);
+                }
+            }
+        };
+        
+        window.openAddUserModal = function() {
+             alert('Simulating Add New User Modal: Admin would input new user details here.\n\n(Feature implemented via modal in a production system.)');
+        };
+
+
+        // --- Authentication & Initialization ---
+        document.addEventListener('DOMContentLoaded', function() {
+            // Authentication Check (Same as Dashboard)
+            const adminData = localStorage.getItem('adminUser');
+            let admin = null;
+
+            try {
+                admin = adminData ? JSON.parse(adminData) : null;
+            } catch (e) { /* Error handling */ }
+
+            if (!admin || !admin.isAuthenticated) {
+                window.location.href = 'admin-login.html';
+                return;
+            }
+
+            // Initial render of the table
+            renderUsers(USER_DATA);
+
+            // Logout Functionality (Same as Dashboard)
+            document.getElementById('logoutBtn').addEventListener('click', function(e) {
+                e.preventDefault();
+                localStorage.removeItem('adminUser');
+                alert('Admin Logged Out.');
+                window.location.href = 'admin-login.html';
+            });
+        });
+    </script>
+</body>
+</html>

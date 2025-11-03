@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookHive - Book Details</title>
+    <style>
+        /* General Styles */
+        :root {
+            --primary-color: #264653; /* Dark Blue */
+            --secondary-color: #2a9d8f; /* Teal */
+            --background-color: #f7f9fb; /* Light Gray/Blue */
+            --card-bg: white;
+            --text-color: #333;
+            --accent-color: #e76f51; /* Coral */
+            --buy-color: #e9c46a; /* Saffron */
+            --rent-color: #57cc99; /* Mint Green */
+        }
+
+        body {
+            font-family: 'Merriweather', serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px 40px;
+            text-align: center;
+        }
+
+        header a {
+            color: var(--secondary-color);
+            text-decoration: none;
+            margin: 0 10px;
+            font-weight: bold;
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .details-container {
+            display: flex;
+            gap: 40px;
+            padding: 40px;
+            background-color: var(--card-bg);
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        /* --- Left Column: Image and Metadata --- */
+        .book-media {
+            flex: 0 0 350px;
+            text-align: center;
+        }
+
+        .book-media img {
+            width: 100%;
+            height: auto;
+            max-height: 450px;
+            object-fit: contain;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .metadata p {
+            font-size: 0.9em;
+            color: #666;
+            margin: 5px 0;
+        }
+        
+        /* --- Right Column: Info and Actions --- */
+        .book-info-actions {
+            flex-grow: 1;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            font-size: 2.5em;
+            margin-top: 0;
+            border-bottom: 2px solid var(--buy-color);
+            padding-bottom: 10px;
+        }
+
+        .author-seller {
+            font-size: 1.2em;
+            color: var(--secondary-color);
+            margin-bottom: 20px;
+        }
+
+        .details-list {
+            list-style: none;
+            padding: 0;
+            margin-bottom: 30px;
+        }
+
+        .details-list li {
+            padding: 5px 0;
+            border-bottom: 1px dotted #eee;
+        }
+
+        .details-list strong {
+            color: var(--accent-color);
+            margin-right: 10px;
+        }
+        
+        .description-box {
+            background-color: #f0f7f4;
+            padding: 15px;
+            border-left: 5px solid var(--secondary-color);
+            margin-top: 20px;
+            margin-bottom: 30px;
+        }
+
+        /* --- Transaction Options (Buy or Rent) --- */
+        .transaction-options {
+            display: flex;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .option-card {
+            flex: 1;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+
+        .option-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .buy-option {
+            background-color: var(--buy-color);
+        }
+
+        .rent-option {
+            background-color: var(--rent-color);
+        }
+        
+        .option-card h3 {
+            color: var(--primary-color);
+            margin-top: 0;
+            font-size: 1.5em;
+        }
+
+        .option-card .price {
+            font-size: 2em;
+            font-weight: bold;
+            color: white;
+            margin: 10px 0;
+        }
+
+        .option-button {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            text-decoration: none;
+            transition: background-color 0.3s;
+        }
+
+        .option-button:hover, .option-button:focus {
+            background-color: #1a333f;
+            outline: 3px solid white;
+            outline-offset: 2px;
+        }
+        
+        /* Message/Review Section Link */
+        .seller-contact {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #ccc;
+            text-align: center;
+        }
+
+        .seller-contact a {
+            display: inline-block;
+            background-color: var(--accent-color);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: opacity 0.3s;
+        }
+        
+        /* Responsive Design: Media Queries */
+        @media (max-width: 900px) {
+            .details-container {
+                flex-direction: column;
+                padding: 20px;
+            }
+
+            .book-media {
+                flex: 0 0 auto;
+                max-width: 300px;
+                margin: 0 auto 20px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+
+            .transaction-options {
+                flex-direction: column;
+            }
+            
+            .option-card {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header role="banner">
+        <nav role="navigation" aria-label="Book Details Header Navigation">
+            <a href="index.html">🏠 Home</a>
+            |
+            <a href="browse.html">🔍 Back to Browse</a>
+            |
+            <a href="user_dashboard.html">🔑 Dashboard</a>
+        </nav>
+    </header>
+
+    <main id="main-content">
+        <div class="details-container" role="region" aria-label="Book Information and Purchase Options">
+            
+            <section class="book-media">
+                <img id="book-cover" src="https://via.placeholder.com/350x450?text=Book+Cover" alt="Book cover image." aria-live="polite">
+                <div class="metadata">
+                    <p>Listed by: <strong id="seller-name">Loading...</strong></p>
+                    <p>Rating: <span id="seller-rating">⭐ N/A</span></p>
+                </div>
+            </section>
+            
+            <section class="book-info-actions">
+                <h1 id="book-title">Loading Book Title...</h1>
+                <p class="author-seller">By <span id="book-author">Loading Author...</span></p>
+                
+                <div class="description-box">
+                    <h2>📖 Description</h2>
+                    <p id="book-description">Awaiting description...</p>
+                </div>
+
+                <ul class="details-list" aria-label="Book Specifications">
+                    <li><strong>Condition:</strong> <span id="book-condition">Loading...</span></li>
+                    <li><strong>Edition:</strong> <span id="book-edition">Loading...</span></li>
+                    <li><strong>Subject:</strong> <span id="book-subject">Loading...</span></li>
+                    <li><strong>ISBN:</strong> <span id="book-isbn">Loading...</span></li>
+                    <li><strong>Location:</strong> <span id="book-location">Loading...</span></li>
+                </ul>
+
+                <h2>💵 Transaction Options</h2>
+                <div class="transaction-options">
+                    
+                    <div class="option-card buy-option" tabindex="0" role="button" aria-label="Purchase the book for full price">
+                        <h3>Buy Now</h3>
+                        <div class="price" id="buy-price">₹0</div>
+                        <p>Own the book permanently.</p>
+                        <a href="transaction.html?type=buy&bookId=1" class="option-button">Proceed to Buy</a>
+                    </div>
+                    
+                    <div class="option-card rent-option" id="rent-card" tabindex="0" role="button" aria-label="Rent the book for a limited time">
+                        <h3>Rent for a Month</h3>
+                        <div class="price" id="rent-price">₹0</div>
+                        <p>Terms: <span id="rent-terms">Loading...</span></p>
+                        <a href="transaction.html?type=rent&bookId=1" class="option-button">Proceed to Rent</a>
+                    </div>
+                </div>
+                
+                <div class="seller-contact">
+                    <a href="chat.html?sellerId=1" aria-label="Chat with the seller">💬 Message Seller Directly</a>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        // Simulated Book Data Store
+        const BOOK_DATA = {
+            1: {
+                title: "The Great Gatsby",
+                author: "F. Scott Fitzgerald",
+                description: "A classic American novel exploring themes of wealth, love, illusion, and class. Excellent condition, minor fading on the spine.",
+                condition: "Excellent (Minor wear)",
+                edition: "2019 Penguin Classics",
+                subject: "Fiction, Classic",
+                isbn: "978-0743273565",
+                location: "Mumbai, MH",
+                seller: "BookLover42",
+                sellerRating: 4.8,
+                price: 350,
+                isRentable: true,
+                rentalPrice: 70,
+                rentalTerms: "₹70/week, ₹200 deposit.",
+                image: "https://via.placeholder.com/350x450?text=The+Great+Gatsby"
+            },
+            2: {
+                title: "Advanced Physics for Engineers",
+                author: "Dr. A. K. Sharma",
+                description: "Required textbook for 3rd year engineering. Heavily used with highlights, but all pages intact.",
+                condition: "Fair (Highlighted)",
+                edition: "5th Edition, 2018",
+                subject: "Education, Science",
+                isbn: "978-1234567890",
+                location: "Delhi, DL",
+                seller: "StudyHarder",
+                sellerRating: 3.9,
+                price: 1200,
+                isRentable: false, // Not rentable
+                rentalPrice: 0,
+                rentalTerms: "Not available for rent.",
+                image: "https://via.placeholder.com/350x450?text=Physics+Textbook"
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // 1. Get Book ID from URL (Exception Handling)
+            const urlParams = new URLSearchParams(window.location.search);
+            const bookId = urlParams.get('id') || '1'; // Default to book 1 if no ID is provided
+
+            const book = BOOK_DATA[bookId];
+
+            if (!book) {
+                // Exception: Book not found
+                document.getElementById('book-title').textContent = 'Book Not Found';
+                document.getElementById('book-author').textContent = 'Error';
+                document.getElementById('book-description').textContent = 'The book ID provided does not exist in our database.';
+                document.getElementById('rent-card').style.display = 'none';
+                document.getElementById('buy-price').textContent = 'N/A';
+                document.getElementById('book-cover').src = 'https://via.placeholder.com/350x450?text=404+Book+Not+Found';
+                return; 
+            }
+
+            // 2. Populate Page Content
+            document.getElementById('book-title').textContent = book.title;
+            document.getElementById('book-author').textContent = book.author;
+            document.getElementById('book-description').textContent = book.description;
+            document.getElementById('book-condition').textContent = book.condition;
+            document.getElementById('book-edition').textContent = book.edition;
+            document.getElementById('book-subject').textContent = book.subject;
+            document.getElementById('book-isbn').textContent = book.isbn;
+            document.getElementById('book-location').textContent = book.location;
+            document.getElementById('seller-name').textContent = book.seller;
+            document.getElementById('seller-rating').textContent = `⭐ ${book.sellerRating}`;
+            document.getElementById('book-cover').src = book.image;
+            document.getElementById('book-cover').alt = `Cover image for the book: ${book.title}`;
+
+            // 3. Handle Transaction Options (Buy or Rent Logic)
+            
+            // Set Buy Price and link
+            document.getElementById('buy-price').textContent = `₹${book.price}`;
+            document.querySelector('.buy-option .option-button').href = `transaction.html?type=buy&bookId=${bookId}`;
+
+            if (book.isRentable) {
+                // Show rent option and populate details
+                document.getElementById('rent-card').style.display = 'block';
+                document.getElementById('rent-price').textContent = `₹${book.rentalPrice}`;
+                document.getElementById('rent-terms').textContent = book.rentalTerms;
+                document.querySelector('.rent-option .option-button').href = `transaction.html?type=rent&bookId=${bookId}`;
+            } else {
+                // Hide rent option
+                document.getElementById('rent-card').style.display = 'none';
+                // Accessibility: Inform users if a section is conditionally hidden
+                console.log(`Rent option hidden: ${book.title} is not available for rent.`);
+            }
+            
+            // Update Chat Link
+            document.querySelector('.seller-contact a').href = `chat.html?sellerId=${bookId}`;
+        });
+        
+        // --- Global function for accessibility: When clicking on the option card, focus on the button ---
+        document.querySelectorAll('.option-card').forEach(card => {
+            card.addEventListener('keyup', function(e) {
+                if (e.key === 'Enter') {
+                    // When pressing Enter on the card (role=button), activate the contained link
+                    this.querySelector('.option-button').click();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

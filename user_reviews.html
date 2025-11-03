@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookHive - Reviews & Feedback</title>
+    <style>
+        /* General Styles */
+        :root {
+            --primary-color: #2a9d8f; /* Teal */
+            --secondary-color: #e76f51; /* Coral */
+            --background-color: #f7f9fb; /* Light Gray/Blue */
+            --card-bg: white;
+            --text-color: #264653; /* Dark Blue */
+            --star-color: #ffc107; /* Yellow for stars */
+            --neutral-bg: #f0f4f7;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px 40px;
+            text-align: center;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            margin: 0 10px;
+            font-weight: 500;
+        }
+
+        main {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        h1 {
+            color: var(--secondary-color);
+            border-bottom: 3px solid var(--primary-color);
+            padding-bottom: 10px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        /* Tab Navigation for Review Sections */
+        .tab-nav {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #ccc;
+        }
+
+        .tab-button {
+            background: none;
+            border: none;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #666;
+            transition: color 0.3s, border-bottom 0.3s;
+            margin: 0 5px;
+        }
+
+        .tab-button.active {
+            color: var(--secondary-color);
+            border-bottom: 3px solid var(--secondary-color);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* --- Review Card Styles --- */
+        .review-card {
+            background-color: var(--card-bg);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+            border-left: 5px solid var(--primary-color);
+        }
+
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .review-header strong {
+            font-size: 1.1em;
+            color: var(--text-color);
+        }
+
+        .rating-stars {
+            color: var(--star-color);
+            font-size: 1.2em;
+        }
+        
+        .review-content p {
+            font-size: 0.95em;
+            color: #555;
+            margin-top: 5px;
+        }
+        
+        .review-date {
+            font-size: 0.8em;
+            color: #888;
+            text-align: right;
+            border-top: 1px dotted #eee;
+            padding-top: 5px;
+            margin-top: 10px;
+        }
+
+        /* --- Pending Review Section (Form) --- */
+        .pending-review-card {
+            border-left-color: var(--secondary-color);
+            background-color: var(--neutral-bg);
+        }
+
+        .review-form label {
+            display: block;
+            font-weight: bold;
+            margin-top: 15px;
+            margin-bottom: 5px;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        /* Star Rating Input */
+        .star-rating {
+            direction: rtl; /* Allows stars to be arranged correctly */
+            display: inline-block;
+            margin-top: 5px;
+        }
+        .star-rating input {
+            display: none;
+        }
+        .star-rating label {
+            color: #aaa;
+            font-size: 1.5em;
+            padding: 0 2px;
+            float: right;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        .star-rating input:checked ~ label,
+        .star-rating label:hover,
+        .star-rating label:hover ~ label {
+            color: var(--star-color);
+        }
+
+        button.submit-review {
+            display: block;
+            margin-top: 20px;
+            padding: 10px 20px;
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+
+        button.submit-review:hover {
+            background-color: #d15a3a;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 600px) {
+            .review-card {
+                padding: 15px;
+            }
+            .review-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .review-header strong {
+                margin-bottom: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header role="banner">
+        <nav role="navigation" aria-label="Review Header Navigation">
+            <a href="user_dashboard.html">🏠 Dashboard</a>
+            |
+            <a href="browse.html">🔍 Browse Books</a>
+            |
+            <a href="transaction.html">💵 Transactions</a>
+        </nav>
+    </header>
+
+    <main id="main-content">
+        <h1>Customer Feedback Center</h1>
+
+        <div class="tab-nav" role="tablist">
+            <button class="tab-button active" id="btn-pending" data-tab="pending-reviews" role="tab" aria-controls="pending-reviews" aria-selected="true">Pending Reviews (2)</button>
+            <button class="tab-button" id="btn-received" data-tab="received-reviews" role="tab" aria-controls="received-reviews" aria-selected="false">Reviews Received (5)</button>
+        </div>
+
+        <section id="pending-reviews" class="tab-content active" role="tabpanel" aria-labelledby="btn-pending">
+            <h2>Actions Needed: Review Your Recent Transactions</h2>
+
+            <div class="review-card pending-review-card">
+                <strong>Review for: The Martian (Transaction ID: #90123)</strong>
+                <p>Transaction Date: October 25, 2025. Book received on: October 30, 2025.</p>
+                
+                <form class="review-form" onsubmit="submitUserReview(event, 90123)">
+                    <label>Your Rating:</label>
+                    <div class="star-rating" role="radiogroup" aria-label="Rate the transaction and book quality">
+                        <input type="radio" id="star5-90123" name="rating-90123" value="5" required /><label for="star5-90123" title="5 Stars">★</label>
+                        <input type="radio" id="star4-90123" name="rating-90123" value="4" /><label for="star4-90123" title="4 Stars">★</label>
+                        <input type="radio" id="star3-90123" name="rating-90123" value="3" /><label for="star3-90123" title="3 Stars">★</label>
+                        <input type="radio" id="star2-90123" name="rating-90123" value="2" /><label for="star2-90123" title="2 Stars">★</label>
+                        <input type="radio" id="star1-90123" name="rating-90123" value="1" /><label for="star1-90123" title="1 Star">★</label>
+                    </div>
+                    
+                    <label for="comment-90123">Your Feedback:</label>
+                    <textarea id="comment-90123" placeholder="Describe your experience with the seller and the condition of the book (max 300 chars)." maxlength="300" required></textarea>
+                    
+                    <button type="submit" class="submit-review">Submit Review</button>
+                </form>
+            </div>
+            
+            <div class="review-card pending-review-card">
+                <strong>Review for: Dune (Transaction ID: #90124)</strong>
+                <p>Transaction Date: October 20, 2025. Book received on: October 28, 2025.</p>
+                
+                <form class="review-form" onsubmit="submitUserReview(event, 90124)">
+                    <label>Your Rating:</label>
+                    <div class="star-rating">
+                        <input type="radio" id="star5-90124" name="rating-90124" value="5" required /><label for="star5-90124">★</label>
+                        <input type="radio" id="star4-90124" name="rating-90124" value="4" /><label for="star4-90124">★</label>
+                        <input type="radio" id="star3-90124" name="rating-90124" value="3" /><label for="star3-90124">★</label>
+                        <input type="radio" id="star2-90124" name="rating-90124" value="2" /><label for="star2-90124">★</label>
+                        <input type="radio" id="star1-90124" name="rating-90124" value="1" /><label for="star1-90124">★</label>
+                    </div>
+                    
+                    <label for="comment-90124">Your Feedback:</label>
+                    <textarea id="comment-90124" placeholder="Describe your experience..." maxlength="300" required></textarea>
+                    
+                    <button type="submit" class="submit-review">Submit Review</button>
+                </form>
+            </div>
+        </section>
+
+        <section id="received-reviews" class="tab-content" role="tabpanel" aria-labelledby="btn-received">
+            <h2>Reviews Others Have Given You</h2>
+
+            <div class="review-card">
+                <div class="review-header">
+                    <strong>Reviewed by: LiteratureFan21</strong>
+                    <div class="rating-stars" aria-label="Rating: 5 out of 5 stars">
+                        ★★★★★
+                    </div>
+                </div>
+                <div class="review-content">
+                    <p>Excellent seller! Communication was quick and the book condition was exactly as described. Highly recommend!</p>
+                </div>
+                <div class="review-date">Reviewed on: Oct 28, 2025</div>
+            </div>
+            
+            <div class="review-card">
+                <div class="review-header">
+                    <strong>Reviewed by: StudentBooks99</strong>
+                    <div class="rating-stars" aria-label="Rating: 4 out of 5 stars">
+                        ★★★★☆
+                    </div>
+                </div>
+                <div class="review-content">
+                    <p>Good experience. Shipment was a little slow, but the book (Sapiens) was packaged well and arrived in good condition.</p>
+                </div>
+                <div class="review-date">Reviewed on: Oct 15, 2025</div>
+            </div>
+            
+            <p style="text-align: center; color: #aaa; margin-top: 30px;">... Showing 3 more reviews.</p>
+        </section>
+    </main>
+
+    <script>
+        // --- Tab Switching Logic ---
+        document.querySelectorAll('.tab-button').forEach(button => {
+            button.addEventListener('click', function() {
+                // Remove active state from all buttons and content
+                document.querySelectorAll('.tab-button').forEach(btn => {
+                    btn.classList.remove('active');
+                    btn.setAttribute('aria-selected', 'false');
+                });
+                document.querySelectorAll('.tab-content').forEach(content => {
+                    content.classList.remove('active');
+                });
+
+                // Add active state to the clicked button and its content
+                const tabId = this.getAttribute('data-tab');
+                this.classList.add('active');
+                this.setAttribute('aria-selected', 'true');
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+
+        // --- Review Submission Simulation ---
+        window.submitUserReview = function(event, transactionId) {
+            event.preventDefault(); // Stop default form submission
+
+            const form = event.target;
+            const rating = form.querySelector(`input[name="rating-${transactionId}"]:checked`);
+            const comment = form.querySelector(`#comment-${transactionId}`);
+
+            if (!rating || !comment.value.trim()) {
+                alert('Please select a rating and write a comment before submitting.');
+                return;
+            }
+
+            // SIMULATION: Collect Data
+            const reviewData = {
+                transactionId: transactionId,
+                rating: parseInt(rating.value),
+                comment: comment.value.trim(),
+                date: new Date().toLocaleDateString()
+            };
+
+            console.log("Review Submitted:", reviewData);
+
+            // SUCCESS MESSAGE & REMOVAL
+            alert(`Review for transaction #${transactionId} submitted successfully! Thank you for your feedback.`);
+
+            // Visually remove the submitted card
+            form.closest('.review-card').style.opacity = '0';
+            setTimeout(() => {
+                form.closest('.review-card').remove();
+                
+                // Update the pending count label (SIMULATION)
+                const pendingBtn = document.getElementById('btn-pending');
+                const currentCount = parseInt(pendingBtn.textContent.match(/\((\d+)\)/)[1]);
+                pendingBtn.textContent = `Pending Reviews (${currentCount - 1})`;
+            }, 300);
+        }
+    </script>
+</body>
+</html>

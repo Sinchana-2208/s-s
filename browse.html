@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookHive - Browse & Search Books</title>
+    <style>
+        /* General Styles */
+        :root {
+            --primary-color: #2a9d8f; /* Teal */
+            --secondary-color: #e9c46a; /* Saffron */
+            --background-color: #f7f9fb; /* Light Gray/Blue */
+            --text-color: #264653; /* Dark Blue */
+            --accent-color: #e76f51; /* Coral */
+            --link-color: #03a9f4; /* Bright Blue */
+            --filter-bg: #ffffff;
+            --book-card-bg: white;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px 40px;
+            text-align: center;
+        }
+
+        header a {
+            color: var(--secondary-color);
+            text-decoration: none;
+            margin: 0 10px;
+            font-weight: bold;
+        }
+
+        main {
+            display: flex;
+            max-width: 1400px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+
+        /* --- Filter Panel (Left Column) --- */
+        .filter-panel {
+            width: 300px;
+            margin-right: 30px;
+            padding: 20px;
+            background-color: var(--filter-bg);
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            height: fit-content;
+            position: sticky; /* Sticky for better usability */
+            top: 20px;
+        }
+
+        .filter-panel h2 {
+            color: var(--accent-color);
+            margin-top: 0;
+            border-bottom: 2px solid var(--secondary-color);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        .filter-group {
+            margin-bottom: 20px;
+        }
+
+        .filter-group label {
+            display: block;
+            font-weight: bold;
+            color: var(--text-color);
+            margin-bottom: 5px;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+
+        button.apply-filter {
+            width: 100%;
+            padding: 10px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        button.apply-filter:hover, button.apply-filter:focus {
+             background-color: #21867a;
+             outline: 3px solid var(--secondary-color);
+             outline-offset: 2px;
+        }
+
+        /* --- Book Listings (Right Column) --- */
+        .listings-area {
+            flex-grow: 1;
+        }
+
+        .search-bar {
+            margin-bottom: 20px;
+            display: flex;
+        }
+
+        #keywordSearch {
+            flex-grow: 1;
+            padding: 12px;
+            border: 2px solid var(--secondary-color);
+            border-radius: 8px 0 0 8px;
+            font-size: 1.1em;
+        }
+        
+        .search-bar button {
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+            border: none;
+            padding: 0 15px;
+            border-radius: 0 8px 8px 0;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .search-bar button:hover {
+            background-color: #d1b460;
+        }
+
+
+        .book-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .book-card {
+            background-color: var(--book-card-bg);
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            border-top: 5px solid var(--primary-color);
+            transition: transform 0.2s;
+        }
+
+        .book-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .book-image-container {
+            height: 200px;
+            overflow: hidden;
+        }
+
+        .book-image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .book-info {
+            padding: 15px;
+        }
+
+        .book-info h3 {
+            color: var(--text-color);
+            margin-top: 0;
+            margin-bottom: 5px;
+            font-size: 1.3em;
+        }
+
+        .book-info p {
+            margin: 3px 0;
+            font-size: 0.9em;
+        }
+
+        .price-tag {
+            font-weight: bold;
+            color: var(--accent-color);
+            font-size: 1.2em;
+            margin: 10px 0;
+            display: block;
+        }
+
+        .book-link {
+            display: block;
+            text-align: center;
+            padding: 10px;
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+            text-decoration: none;
+            border-radius: 5px;
+            margin-top: 10px;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+        .book-link:hover {
+            background-color: #d1b460;
+        }
+        
+        #results-status {
+            margin-bottom: 20px;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        /* Responsive Design: Media Queries */
+        @media (max-width: 900px) {
+            main {
+                flex-direction: column;
+            }
+
+            .filter-panel {
+                width: 100%;
+                margin-right: 0;
+                margin-bottom: 20px;
+                position: static; /* Disable sticky on mobile */
+            }
+            
+            .book-list {
+                grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <header role="banner">
+        <nav role="navigation" aria-label="Browse Header Navigation">
+            <a href="index.html">🏠 Home</a>
+            |
+            <a href="user_dashboard.html">🔑 Dashboard</a>
+            |
+            <a href="upload.html">⬆️ List Book</a>
+        </nav>
+    </header>
+
+    <main id="main-content">
+        <aside class="filter-panel" aria-label="Book Search Filters">
+            <h2>🔎 Filter Books</h2>
+            <form id="filterForm">
+                
+                <div class="filter-group">
+                    <label for="subject">Subject/Genre</label>
+                    <select id="subject" name="subject">
+                        <option value="">All Subjects</option>
+                        <option value="fiction">Fiction</option>
+                        <option value="science">Science & Tech</option>
+                        <option value="history">History</option>
+                        <option value="education">Education</option>
+                        <option value="biography">Biography</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="author">Author</label>
+                    <input type="text" id="author" name="author" placeholder="e.g., Jane Austen">
+                </div>
+
+                <div class="filter-group">
+                    <label>Price Range (₹)</label>
+                    <input type="number" id="minPrice" name="minPrice" placeholder="Min Price" min="0">
+                    <input type="number" id="maxPrice" name="maxPrice" placeholder="Max Price" min="0" style="margin-top: 10px;">
+                </div>
+                
+                <div class="filter-group">
+                    <label for="availability">Availability</label>
+                    <select id="availability" name="availability">
+                        <option value="">Buy or Rent</option>
+                        <option value="buy">Available to Buy</option>
+                        <option value="rent">Available to Rent</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="apply-filter">Apply Filters</button>
+            </form>
+        </aside>
+
+        <section class="listings-area" aria-label="Book Listings">
+            <div class="search-bar">
+                <input type="text" id="keywordSearch" placeholder="Search by keywords, title, or ISBN..." aria-label="Search by keywords">
+                <button type="button" onclick="applyKeywordSearch()" aria-label="Perform Keyword Search">
+                    <span aria-hidden="true">🔍</span>
+                </button>
+            </div>
+            
+            <div id="results-status" role="status" aria-live="polite">Showing 10 results.</div>
+
+            <div class="book-list" id="bookList">
+                </div>
+        </section>
+    </main>
+
+    <script>
+        // --- Simulated Data Source ---
+        const ALL_BOOKS = [
+            { id: 1, title: "The Great Gatsby", author: "F. Scott Fitzgerald", subject: "fiction", price: 350, rent: true, condition: "Excellent", keywords: "classic american romance" },
+            { id: 2, title: "Sapiens: A Brief History of Humankind", author: "Yuval Noah Harari", subject: "history", price: 700, rent: true, condition: "Good", keywords: "human evolution history science" },
+            { id: 3, title: "The Martian", author: "Andy Weir", subject: "science", price: 550, rent: false, condition: "New", keywords: "science fiction space survival" },
+            { id: 4, title: "A Brief History of Time", author: "Stephen Hawking", subject: "science", price: 600, rent: true, condition: "Good", keywords: "physics cosmology science" },
+            { id: 5, title: "Becoming", author: "Michelle Obama", subject: "biography", price: 450, rent: false, condition: "Excellent", keywords: "memoir autobiography women" },
+            { id: 6, title: "Python Crash Course", author: "Eric Matthes", subject: "education", price: 800, rent: true, condition: "New", keywords: "programming python computer" },
+            { id: 7, title: "Pride and Prejudice", author: "Jane Austen", subject: "fiction", price: 200, rent: true, condition: "Fair", keywords: "classic romance english" },
+            { id: 8, title: "Educated", author: "Tara Westover", subject: "biography", price: 500, rent: false, condition: "Good", keywords: "memoir education abuse" },
+            { id: 9, title: "Dune", author: "Frank Herbert", subject: "fiction", price: 750, rent: true, condition: "Excellent", keywords: "science fiction epic" },
+            { id: 10, title: "Cosmos", author: "Carl Sagan", subject: "science", price: 400, rent: true, condition: "Good", keywords: "astronomy space science" },
+        ];
+
+        const bookListElement = document.getElementById('bookList');
+        const resultsStatusElement = document.getElementById('results-status');
+        const filterForm = document.getElementById('filterForm');
+        
+        // --- Helper Function to Render Book Cards ---
+        function renderBooks(books) {
+            bookListElement.innerHTML = ''; // Clear existing books
+            
+            if (books.length === 0) {
+                bookListElement.innerHTML = '<p style="grid-column: 1/-1; text-align: center; padding: 30px; color: var(--accent-color); font-size: 1.2em;">😔 No books match your current criteria. Try adjusting your filters.</p>';
+                resultsStatusElement.textContent = 'Showing 0 results.';
+                return;
+            }
+
+            books.forEach(book => {
+                const rentStatus = book.rent ? 'Rentable' : 'Buy Only';
+                const cardHtml = `
+                    <div class="book-card" role="listitem">
+                        <div class="book-image-container" aria-hidden="true">
+                            <img src="https://via.placeholder.com/280x200?text=${book.title.split(' ')[0]}" alt="Cover image for ${book.title}">
+                        </div>
+                        <div class="book-info">
+                            <h3>${book.title}</h3>
+                            <p><strong>Author:</strong> ${book.author}</p>
+                            <p><strong>Condition:</strong> ${book.condition}</p>
+                            <p><strong>Availability:</strong> ${rentStatus}</p>
+                            <span class="price-tag">₹${book.price}</span>
+                            <a href="book-details.html?id=${book.id}" class="book-link" aria-label="View details for ${book.title}">View Details</a>
+                        </div>
+                    </div>
+                `;
+                bookListElement.insertAdjacentHTML('beforeend', cardHtml);
+            });
+            resultsStatusElement.textContent = `Showing ${books.length} results.`;
+        }
+        
+        // --- Core Filtering Logic ---
+        function applyFilters() {
+            const subject = document.getElementById('subject').value.toLowerCase();
+            const author = document.getElementById('author').value.toLowerCase();
+            const minPrice = parseFloat(document.getElementById('minPrice').value) || 0;
+            const maxPrice = parseFloat(document.getElementById('maxPrice').value) || Infinity;
+            const availability = document.getElementById('availability').value.toLowerCase();
+            const keyword = document.getElementById('keywordSearch').value.toLowerCase();
+
+            const filteredBooks = ALL_BOOKS.filter(book => {
+                let match = true;
+
+                // 1. Subject Filter
+                if (subject && book.subject !== subject) {
+                    match = false;
+                }
+                
+                // 2. Author Filter
+                if (author && !book.author.toLowerCase().includes(author)) {
+                    match = false;
+                }
+
+                // 3. Price Filter (Exception handling is implicitly handled by min/max defaults)
+                if (book.price < minPrice || book.price > maxPrice) {
+                    match = false;
+                }
+
+                // 4. Availability Filter
+                if (availability === 'buy' && book.rent) {
+                    // Exclude books available for rent if user only wants to buy (i.e., not a pure sale)
+                    // Simplified: assume all books can be bought, this filters for Rent status
+                }
+                if (availability === 'rent' && !book.rent) {
+                    match = false;
+                }
+                
+                // 5. Keyword Search (Check title, author, and keywords)
+                if (keyword) {
+                    const searchString = `${book.title} ${book.author} ${book.keywords}`.toLowerCase();
+                    if (!searchString.includes(keyword)) {
+                        match = false;
+                    }
+                }
+
+                return match;
+            });
+
+            // Exception Handling: Ensure prices are valid if entered
+            if (minPrice > maxPrice && maxPrice !== 0) {
+                 alert("Error: Minimum price cannot be greater than maximum price.");
+                 // Clear the inputs to allow a retry
+                 document.getElementById('minPrice').value = '';
+                 document.getElementById('maxPrice').value = '';
+                 renderBooks(ALL_BOOKS); // Re-render all books
+                 return;
+            }
+
+
+            renderBooks(filteredBooks);
+        }
+        
+        // --- Event Listeners ---
+        
+        // Listen for filter form submission
+        filterForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            document.getElementById('keywordSearch').value = ''; // Clear keyword when applying sidebar filters
+            applyFilters();
+        });
+        
+        // Function for explicit keyword search button click
+        window.applyKeywordSearch = function() {
+            filterForm.reset(); // Clear sidebar filters when doing a keyword search
+            applyFilters();
+        };
+
+        // Initialize view on page load
+        document.addEventListener('DOMContentLoaded', () => renderBooks(ALL_BOOKS));
+    </script>
+</body>
+</html>

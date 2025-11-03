@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookHive - Admin Transaction Monitoring</title>
+    <style>
+        /* General Styles (Inherited from Dashboard for consistency) */
+        :root {
+            --primary-color: #264653; /* Dark Slate Blue */
+            --secondary-color: #2a9d8f; /* Teal */
+            --background-color: #eef3f9; /* Lightest Blue/Gray */
+            --card-bg: white;
+            --text-color: #333;
+            --accent-color: #e76f51; /* Coral */
+            --success-color: #57cc99; /* Mint Green */
+            --pending-color: #ffbe0b; /* Yellow/Amber */
+            --dispute-color: #c94444; /* Dark Red */
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        /* --- Sidebar Navigation (Same as Dashboard) --- */
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            background-color: var(--primary-color);
+            color: white;
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding-top: 20px;
+            box-shadow: 4px 0 10px rgba(0, 0, 0, 0.1);
+            overflow-y: auto;
+            z-index: 100;
+        }
+        
+        .sidebar h2 {
+            text-align: center;
+            color: var(--secondary-color);
+            margin-bottom: 30px;
+            padding: 0 15px;
+            font-size: 1.5em;
+        }
+
+        .sidebar nav a {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 15px 25px;
+            border-left: 5px solid transparent;
+            transition: background-color 0.2s, border-left-color 0.2s;
+            font-weight: 500;
+        }
+
+        .sidebar nav a:hover, .sidebar nav a.active {
+            background-color: rgba(42, 157, 143, 0.5);
+            border-left-color: var(--secondary-color);
+            color: var(--secondary-color);
+        }
+        
+        /* --- Main Content Area --- */
+        .main-content {
+            margin-left: 250px;
+            padding: 30px;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin-top: 0;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 10px;
+            margin-bottom: 30px;
+            font-size: 2.2em;
+        }
+
+        /* --- Control Panel (Search/Filter) --- */
+        .control-panel {
+            background-color: var(--card-bg);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .control-panel input[type="text"], 
+        .control-panel select {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            flex-grow: 1;
+            min-width: 150px;
+        }
+
+        /* --- Transaction Table --- */
+        .transaction-table-container {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            overflow-x: auto;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .transaction-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .transaction-table th, .transaction-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .transaction-table th {
+            background-color: var(--primary-color);
+            color: white;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+            cursor: pointer; /* Indicate sortable columns */
+        }
+        .transaction-table th.sortable:after {
+            content: ' ↓';
+            color: #ddd;
+            font-size: 0.8em;
+        }
+        .transaction-table th.sortable.asc:after { content: ' ↑'; color: white; }
+        .transaction-table th.sortable.desc:after { content: ' ↓'; color: white; }
+
+
+        .transaction-table tr:hover {
+            background-color: #f0f4f8;
+        }
+
+        /* Status Badges */
+        .badge {
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.85em;
+            font-weight: bold;
+            display: inline-block;
+        }
+        .badge.completed {
+            background-color: var(--success-color);
+            color: white;
+        }
+        .badge.pending {
+            background-color: var(--pending-color);
+            color: var(--text-color);
+        }
+        .badge.dispute {
+            background-color: var(--dispute-color);
+            color: white;
+        }
+
+        /* Action Buttons */
+        .action-btn {
+            background: none;
+            border: 1px solid var(--accent-color);
+            color: var(--accent-color);
+            padding: 5px 10px;
+            margin-right: 5px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s;
+        }
+        .action-btn:hover {
+            background-color: var(--accent-color);
+            color: white;
+        }
+        .action-btn.resolve {
+            border-color: var(--success-color);
+            color: var(--success-color);
+        }
+        .action-btn.resolve:hover {
+            background-color: var(--success-color);
+            color: white;
+        }
+        
+        /* Responsive Adjustments (Same as Dashboard) */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+            .main-content {
+                margin-left: 0;
+            }
+            .control-panel {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+<body>
+    
+    <aside class="sidebar" role="navigation" aria-label="Admin Primary Navigation">
+        <h2>BookHive Admin</h2>
+        <nav>
+            <a href="admin-dashboard.html">📊 Dashboard</a>
+            <a href="admin-users.html">👥 User Management</a>
+            <a href="admin-books.html">📚 Content Management</a>
+            <a href="admin-transactions.html" class="active">💵 Transaction Monitoring</a>
+            <a href="admin-reports.html">📈 Analytics & Reports</a>
+            <a href="#" id="logoutBtn" role="button">➡️ Logout</a>
+            <a href="index.html">🏠 User Site</a>
+        </nav>
+    </aside>
+
+    <main class="main-content" id="main-content">
+        <h1>Transaction Monitoring</h1>
+        
+        <section class="control-panel" aria-label="Transaction Filters and Search">
+            <input type="text" id="transactionSearch" placeholder="Search by ID, book, or user..." onkeyup="filterTransactions()" aria-label="Search transactions">
+            
+            <select id="statusFilter" onchange="filterTransactions()" aria-label="Filter by transaction status">
+                <option value="">All Statuses</option>
+                <option value="Completed">Completed</option>
+                <option value="Pending">Pending Payment</option>
+                <option value="Dispute">In Dispute</option>
+                <option value="Refunded">Refunded</option>
+            </select>
+            
+            <select id="typeFilter" onchange="filterTransactions()" aria-label="Filter by transaction type">
+                <option value="">All Types</option>
+                <option value="Buy">Buy</option>
+                <option value="Rent">Rent</option>
+            </select>
+        </section>
+
+        <section class="transaction-table-container" aria-label="List of all transactions">
+            <table class="transaction-table">
+                <thead>
+                    <tr>
+                        <th class="sortable" data-sort="id">ID</th>
+                        <th class="sortable" data-sort="date">Date</th>
+                        <th>Book/Type</th>
+                        <th>Buyer/Seller</th>
+                        <th class="sortable" data-sort="amount">Amount (₹)</th>
+                        <th class="sortable" data-sort="status">Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="transactionTableBody">
+                    </tbody>
+            </table>
+        </section>
+        
+        <p style="text-align: center; margin-top: 20px;">
+            <button class="action-btn" onclick="exportData()">⬇️ Export Transaction Data (CSV)</button>
+        </p>
+    </main>
+
+    <script>
+        // --- Simulated Transaction Data ---
+        let TRANSACTION_DATA = [
+            { id: 3001, date: "2025-11-01", book: "The Great Gatsby", type: "Buy", buyer: "Aarav Sharma", seller: "Priya Singh", amount: 350.00, status: "Completed" },
+            { id: 3002, date: "2025-10-30", book: "Sapiens", type: "Rent", buyer: "Rajesh Kumar", seller: "Vikram Jain", amount: 150.00, status: "Dispute" },
+            { id: 3003, date: "2025-10-25", book: "The Martian", type: "Buy", buyer: "Sneha Reddy", seller: "Aarav Sharma", amount: 550.00, status: "Pending" },
+            { id: 3004, date: "2025-10-22", book: "Python Crash Course", type: "Rent", buyer: "Kiran Patil", seller: "Priya Singh", amount: 120.00, status: "Completed" },
+            { id: 3005, date: "2025-10-18", book: "Advanced Physics", type: "Buy", buyer: "Vikram Jain", seller: "Rajesh Kumar", amount: 1200.00, status: "Refunded" },
+            { id: 3006, date: "2025-10-15", book: "Dune", type: "Buy", buyer: "Anjali Gupta", seller: "Sneha Reddy", amount: 750.00, status: "Completed" },
+        ];
+        
+        const transactionTableBody = document.getElementById('transactionTableBody');
+        let currentSortColumn = 'id';
+        let currentSortDirection = 'asc';
+
+        // --- Core Functions ---
+
+        // Helper to generate status badge HTML
+        function getStatusBadge(status) {
+            const statusClass = status.toLowerCase();
+            return `<span class="badge ${statusClass}">${status}</span>`;
+        }
+        
+        // Sorting Logic
+        function sortTransactions(data, column, direction) {
+            const sortedData = [...data];
+            sortedData.sort((a, b) => {
+                let aVal = a[column];
+                let bVal = b[column];
+
+                if (column === 'amount') {
+                    aVal = parseFloat(aVal);
+                    bVal = parseFloat(bVal);
+                } else if (column === 'date') {
+                    // Simple date comparison for YYYY-MM-DD
+                    aVal = new Date(aVal);
+                    bVal = new Date(bVal);
+                } else if (column === 'id') {
+                    aVal = parseInt(aVal);
+                    bVal = parseInt(bVal);
+                }
+                
+                if (aVal < bVal) return direction === 'asc' ? -1 : 1;
+                if (aVal > bVal) return direction === 'asc' ? 1 : -1;
+                return 0;
+            });
+            return sortedData;
+        }
+
+        // Render transactions to the table
+        function renderTransactions(transactions) {
+            transactionTableBody.innerHTML = '';
+            
+            const sortedTransactions = sortTransactions(transactions, currentSortColumn, currentSortDirection);
+
+            if (sortedTransactions.length === 0) {
+                 transactionTableBody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 30px;">No transactions match your filter criteria.</td></tr>';
+                 return;
+            }
+
+            sortedTransactions.forEach(t => {
+                const isDispute = t.status === 'Dispute';
+                const actionButtons = `
+                    <button class="action-btn" onclick="viewTransactionDetails(${t.id})">View</button>
+                    ${isDispute ? `<button class="action-btn resolve" onclick="resolveDispute(${t.id})">Resolve</button>` : ''}
+                `;
+                
+                const row = transactionTableBody.insertRow();
+                row.innerHTML = `
+                    <td>${t.id}</td>
+                    <td>${t.date}</td>
+                    <td><strong>${t.book}</strong><br><span style="font-size:0.8em; color: ${t.type === 'Buy' ? 'var(--primary-color)' : 'var(--secondary-color)'};">${t.type}</span></td>
+                    <td>Buyer: ${t.buyer}<br>Seller: ${t.seller}</td>
+                    <td>₹${t.amount.toFixed(2)}</td>
+                    <td>${getStatusBadge(t.status)}</td>
+                    <td>${actionButtons}</td>
+                `;
+            });
+        }
+        
+        // Filter and Search Logic
+        window.filterTransactions = function() {
+            const searchTerm = document.getElementById('transactionSearch').value.toLowerCase();
+            const statusFilter = document.getElementById('statusFilter').value;
+            const typeFilter = document.getElementById('typeFilter').value;
+            
+            const filtered = TRANSACTION_DATA.filter(t => {
+                // Search filter
+                const searchMatch = (
+                    String(t.id).includes(searchTerm) ||
+                    t.book.toLowerCase().includes(searchTerm) ||
+                    t.buyer.toLowerCase().includes(searchTerm) ||
+                    t.seller.toLowerCase().includes(searchTerm)
+                );
+                
+                // Status filter
+                const statusMatch = (statusFilter === "" || t.status === statusFilter);
+                
+                // Type filter
+                const typeMatch = (typeFilter === "" || t.type === typeFilter);
+                
+                return searchMatch && statusMatch && typeMatch;
+            });
+            
+            renderTransactions(filtered);
+        }
+
+        // --- Action Simulations ---
+        
+        window.viewTransactionDetails = function(id) {
+            const t = TRANSACTION_DATA.find(t => t.id === id);
+            if (t) {
+                alert(`Viewing Details for Transaction ID: ${id}\nBook: ${t.book}\nAmount: ₹${t.amount.toFixed(2)}\nStatus: ${t.status}\nPayment Method: UPI (Simulated)\n\n(In a real app, a modal would show payment logs, user addresses, etc.)`);
+            }
+        };
+
+        window.resolveDispute = function(id) {
+            if (confirm(`Are you sure you want to resolve the dispute for Transaction ID ${id}? This typically involves refunding the buyer or releasing funds to the seller.`)) {
+                // Find the transaction and update status
+                const transIndex = TRANSACTION_DATA.findIndex(t => t.id === id);
+                if (transIndex !== -1) {
+                    TRANSACTION_DATA[transIndex].status = 'Completed'; // Simulate dispute resolution resulting in completion
+                    // Re-render the filtered list
+                    filterTransactions();
+                    alert(`Dispute for Transaction ${id} resolved and status set to Completed.`);
+                }
+            }
+        };
+        
+        window.exportData = function() {
+             alert('Exporting data to CSV... (Simulated)\n\nIn a real app, this downloads a file containing all current transaction data.');
+        };
+        
+        // Click handler for table headers to handle sorting
+        document.querySelector('.transaction-table thead').addEventListener('click', function(e) {
+            const th = e.target.closest('th');
+            if (!th || !th.dataset.sort) return;
+
+            const newSortColumn = th.dataset.sort;
+
+            if (newSortColumn === currentSortColumn) {
+                currentSortDirection = currentSortDirection === 'asc' ? 'desc' : 'asc';
+            } else {
+                // Reset previous header style
+                document.querySelector(`th[data-sort="${currentSortColumn}"]`)?.classList.remove('asc', 'desc');
+                currentSortColumn = newSortColumn;
+                currentSortDirection = 'asc';
+            }
+
+            // Update current header style
+            th.classList.remove('asc', 'desc'); // Remove existing classes first
+            th.classList.add(currentSortDirection);
+
+            // Re-render the transactions with the new sort order
+            filterTransactions();
+        });
+
+
+        // --- Authentication & Initialization ---
+        document.addEventListener('DOMContentLoaded', function() {
+            // Authentication Check (Same as Dashboard)
+            const adminData = localStorage.getItem('adminUser');
+            let admin = null;
+
+            try {
+                admin = adminData ? JSON.parse(adminData) : null;
+            } catch (e) { /* Error handling */ }
+
+            if (!admin || !admin.isAuthenticated) {
+                window.location.href = 'admin-login.html';
+                return;
+            }
+
+            // Check if a filter was passed from the dashboard (e.g., disputes)
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('filter') === 'disputes') {
+                document.getElementById('statusFilter').value = 'Dispute';
+            }
+
+            // Initial render of the table
+            filterTransactions();
+            
+            // Set initial sort indicator on 'ID' column
+            document.querySelector('th[data-sort="id"]').classList.add(currentSortDirection);
+
+
+            // Logout Functionality (Same as Dashboard)
+            document.getElementById('logoutBtn').addEventListener('click', function(e) {
+                e.preventDefault();
+                localStorage.removeItem('adminUser');
+                alert('Admin Logged Out.');
+                window.location.href = 'admin-login.html';
+            });
+        });
+    </script>
+</body>
+</html>

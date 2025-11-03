@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookHive - Login</title>
+    <style>
+        :root {
+            --primary-color: #264653; /* Dark Slate Blue */
+            --secondary-color: #2a9d8f; /* Teal */
+            --accent-color: #e76f51; /* Coral */
+            --background-color: #f7f7f7;
+            --success-color: #57cc99;
+            --error-color: #c94444;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--background-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .login-container {
+            background-color: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 25px;
+            font-size: 1.8em;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus {
+            border-color: var(--secondary-color);
+            outline: none;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.1s;
+            font-weight: 600;
+        }
+
+        button:hover {
+            background-color: #d15a3a;
+        }
+        
+        button:active {
+            transform: translateY(1px);
+        }
+
+        .link-text {
+            margin-top: 20px;
+            font-size: 0.9em;
+        }
+
+        .link-text a {
+            color: var(--secondary-color);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        /* --- Message Area Styles --- */
+        #message-area {
+            padding: 10px;
+            margin-bottom: 20px;
+            border-radius: 6px;
+            font-weight: 600;
+            display: none; /* Hidden by default */
+            text-align: left;
+        }
+
+        .success {
+            background-color: #e6f7ef; /* Light green */
+            color: var(--success-color);
+            border: 1px solid var(--success-color);
+        }
+
+        .error {
+            background-color: #f9e6e6; /* Light red */
+            color: var(--error-color);
+            border: 1px solid var(--error-color);
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <h1>Welcome Back to BookHive 📚</h1>
+        
+        <div id="message-area" role="alert"></div>
+
+        <form id="loginForm">
+            <div class="input-group">
+                <label for="username">Username or Email</label>
+                <input type="text" id="username" name="username" required>
+            </div>
+            <div class="input-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required>
+            </div>
+            <button type="submit">Log In</button>
+        </form>
+
+        <p class="link-text">Don't have an account? <a href="register.html">Register here</a></p>
+        <p class="link-text">Admin Login? <a href="admin-login.html">Click here</a></p>
+    </div>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+            const usernameInput = document.getElementById('username').value.trim();
+            const passwordInput = document.getElementById('password').value;
+            const messageArea = document.getElementById('message-area');
+
+            // Function to display messages on the page
+            function displayMessage(message, type) {
+                messageArea.textContent = message;
+                messageArea.className = type;
+                messageArea.style.display = 'block';
+                setTimeout(() => { messageArea.style.display = 'none'; }, 5000); // Hide after 5 seconds
+            }
+
+            // --- Simulated Authentication Logic ---
+            const usersJSON = localStorage.getItem('bookHiveUsers');
+            const users = usersJSON ? JSON.parse(usersJSON) : [];
+            
+            // Check for admin login (if user tries to use admin credentials here)
+            if (usernameInput === 'admin' && passwordInput === 'admin123') {
+                displayMessage("🚨 Detected Admin Credentials. Please use the Admin Login link below.", 'error');
+                return;
+            }
+
+            // Find the user
+            const user = users.find(u => 
+                (u.username && u.username.toLowerCase() === usernameInput.toLowerCase()) || 
+                (u.email && u.email.toLowerCase() === usernameInput.toLowerCase())
+            );
+
+            if (user && user.password === passwordInput) {
+                // Successful Login Simulation
+                localStorage.setItem('currentUser', JSON.stringify({ 
+                    username: user.username, 
+                    isAuthenticated: true 
+                }));
+                displayMessage('✅ Login Successful! Redirecting to dashboard...', 'success');
+                setTimeout(() => {
+                    window.location.href = 'user_dashboard.html';
+                }, 1500);
+
+            } else {
+                // Failed Login Simulation
+                displayMessage('❌ Login Failed. Invalid username/email or password.', 'error');
+            }
+        });
+
+        // Check if the user was just registered (message passed via query parameter)
+        document.addEventListener('DOMContentLoaded', function() {
+            const params = new URLSearchParams(window.location.search);
+            const messageArea = document.getElementById('message-area');
+            if (params.get('registered') === 'true') {
+                messageArea.textContent = '✅ Registration Successful! Please log in with your new credentials.';
+                messageArea.className = 'success';
+                messageArea.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>

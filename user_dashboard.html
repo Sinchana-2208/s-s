@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookHive - User Dashboard</title>
+    <style>
+        /* General Styles */
+        :root {
+            --primary-color: #264653; /* Dark Slate Blue */
+            --secondary-color: #2a9d8f; /* Teal */
+            --background-color: #f4f6f9; /* Light Pale Blue */
+            --card-bg: white;
+            --text-color: #333;
+            --accent-color: #e76f51; /* Coral */
+        }
+
+        body {
+            font-family: 'Open Sans', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .logo a {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: white;
+            text-decoration: none;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            margin-left: 25px;
+            padding: 8px 15px;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+
+        .nav-links a:hover, .nav-links a:focus {
+            background-color: var(--secondary-color);
+            outline: 2px solid var(--secondary-color);
+            outline-offset: 2px;
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 20px;
+        }
+
+        h1 {
+            color: var(--accent-color);
+            border-bottom: 3px solid var(--secondary-color);
+            padding-bottom: 10px;
+            margin-bottom: 25px;
+            font-size: 2.5em;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s, box-shadow 0.3s;
+            border-left: 5px solid var(--secondary-color);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        .card h2 {
+            color: var(--primary-color);
+            margin-top: 0;
+            font-size: 1.5em;
+        }
+
+        .card-link {
+            display: block;
+            margin-top: 15px;
+            padding: 10px;
+            background-color: var(--accent-color);
+            color: white;
+            text-align: center;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+
+        .card-link:hover, .card-link:focus {
+            background-color: #d15a3a;
+            outline: none;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                padding: 15px 20px;
+            }
+            .nav-links {
+                margin-top: 15px;
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 10px;
+            }
+            main {
+                padding: 10px;
+            }
+            h1 {
+                font-size: 2em;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo"><a href="index.html">📚 BookHive</a></div>
+        <nav class="nav-links" role="navigation" aria-label="Dashboard Navigation">
+            <a href="browse.html">Browse</a>
+            <a href="profile.html">Profile</a>
+            <a href="upload.html">Upload Book</a>
+            <a href="chat.html">Messages</a>
+            <a href="#" id="logoutBtn" role="button">Logout</a>
+        </nav>
+    </header>
+
+    <main id="main-content">
+        <h1 id="welcomeHeader">Welcome, User!</h1>
+
+        <section class="dashboard-grid" aria-label="User Activity Overview">
+            
+            <div class="card">
+                <h2>My Book Listings</h2>
+                <p>View, edit, or remove the books you've listed for exchange, rent, or sale.</p>
+                <a href="admin-books.html" class="card-link">Manage Listings</a>
+            </div>
+
+            <div class="card">
+                <h2>Recent Transactions</h2>
+                <p>Track your book purchases, rentals, and sales history.</p>
+                <a href="transaction.html" class="card-link">View Transactions</a>
+            </div>
+
+            <div class="card">
+                <h2>Account Profile</h2>
+                <p>Update your personal details, address, and payment preferences.</p>
+                <a href="profile.html" class="card-link">Edit Profile</a>
+            </div>
+
+            <div class="card">
+                <h2>My Reviews & Feedback</h2>
+                <p>Check ratings you've received and provide feedback for recent exchanges.</p>
+                <a href="user_reviews.html" class="card-link">View Reviews</a>
+            </div>
+
+            <div class="card">
+                <h2>Communication</h2>
+                <p>Check in-app messages and chats with buyers and sellers.</p>
+                <a href="chat.html" class="card-link">Go to Chat</a>
+            </div>
+            
+            <div class="card" style="border-left-color: var(--accent-color);">
+                <h2>List a New Book</h2>
+                <p>Quickly upload details and images for a book you want to share.</p>
+                <a href="upload.html" class="card-link" style="background-color: var(--secondary-color);">Upload Now</a>
+            </div>
+            
+        </section>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check for logged-in user state (SIMULATED AUTH)
+            const currentUserData = localStorage.getItem('currentUser');
+            let currentUser = null;
+
+            try {
+                if (currentUserData) {
+                    currentUser = JSON.parse(currentUserData);
+                }
+            } catch (e) {
+                console.error("Error parsing user data:", e);
+            }
+
+            // Authentication Check and Redirection
+            if (!currentUser || !currentUser.isAuthenticated) {
+                alert('You must be logged in to access the dashboard. Redirecting to Login.');
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // Personalization
+            if (currentUser.username) {
+                document.getElementById('welcomeHeader').textContent = `Welcome Back, ${currentUser.username}!`;
+            }
+
+            // Logout Functionality
+            document.getElementById('logoutBtn').addEventListener('click', function(e) {
+                e.preventDefault();
+                localStorage.removeItem('currentUser');
+                alert('You have been logged out.');
+                window.location.href = 'index.html';
+            });
+        });
+    </script>
+</body>
+</html>

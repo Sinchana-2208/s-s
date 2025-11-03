@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookHive - Admin Content Management</title>
+    <style>
+        :root {
+            --primary-color: #264653; 
+            --secondary-color: #2a9d8f; 
+            --background-color: #eef3f9; 
+            --card-bg: white;
+            --text-color: #333;
+            --accent-color: #e76f51;
+            --approved-color: #57cc99; 
+            --pending-color: #ffbe0b; 
+            --removed-color: #c94444; 
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            background-color: var(--primary-color);
+            color: white;
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding-top: 20px;
+            box-shadow: 4px 0 10px rgba(0, 0, 0, 0.1);
+            overflow-y: auto;
+            z-index: 100;
+        }
+        
+        .sidebar h2 {
+            text-align: center;
+            color: var(--secondary-color);
+            margin-bottom: 30px;
+            padding: 0 15px;
+            font-size: 1.5em;
+        }
+
+        .sidebar nav a {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 15px 25px;
+            border-left: 5px solid transparent;
+            transition: background-color 0.2s, border-left-color 0.2s;
+            font-weight: 500;
+        }
+
+        .sidebar nav a:hover, .sidebar nav a.active {
+            background-color: rgba(42, 157, 143, 0.5);
+            border-left-color: var(--secondary-color);
+            color: var(--secondary-color);
+        }
+        
+        .main-content {
+            margin-left: 250px;
+            padding: 30px;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin-top: 0;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 10px;
+            margin-bottom: 30px;
+            font-size: 2.2em;
+        }
+
+        .control-panel {
+            background-color: var(--card-bg);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .control-panel input[type="text"], 
+        .control-panel select {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            flex-grow: 1;
+            min-width: 150px;
+        }
+
+        .book-table-container {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            overflow-x: auto;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .book-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .book-table th, .book-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .book-table th {
+            background-color: var(--primary-color);
+            color: white;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+        }
+
+        .book-table tr:hover {
+            background-color: #f0f4f8;
+        }
+
+        /* Status Badges */
+        .badge {
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.85em;
+            font-weight: bold;
+            display: inline-block;
+        }
+        .badge.approved {
+            background-color: var(--approved-color);
+            color: white;
+        }
+        .badge.pending {
+            background-color: var(--pending-color);
+            color: var(--text-color);
+        }
+        .badge.removed {
+            background-color: var(--removed-color);
+            color: white;
+        }
+
+        .action-btn {
+            background: none;
+            border: 1px solid var(--secondary-color);
+            color: var(--secondary-color);
+            padding: 5px 10px;
+            margin-right: 5px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s;
+        }
+        .action-btn:hover {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+        .action-btn.approve {
+            background-color: var(--approved-color);
+            border-color: var(--approved-color);
+            color: white;
+        }
+        .action-btn.approve:hover {
+            background-color: #4dbf8a;
+        }
+        .action-btn.remove {
+            border-color: var(--removed-color);
+            color: var(--removed-color);
+        }
+        .action-btn.remove:hover {
+            background-color: var(--removed-color);
+            color: white;
+        }
+        
+        /* Responsive Adjustments (Same as Dashboard) */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+            .main-content {
+                margin-left: 0;
+            }
+            .control-panel {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+<body>
+    
+    <aside class="sidebar" role="navigation" aria-label="Admin Primary Navigation">
+        <h2>BookHive Admin</h2>
+        <nav>
+            <a href="admin-dashboard.html">📊 Dashboard</a>
+            <a href="admin-users.html">👥 User Management</a>
+            <a href="admin-books.html" class="active">📚 Content Management</a>
+            <a href="admin-transactions.html">💵 Transaction Monitoring</a>
+            <a href="admin-reports.html">📈 Analytics & Reports</a>
+            <a href="#" id="logoutBtn" role="button">➡️ Logout</a>
+            <a href="index.html">🏠 User Site</a>
+        </nav>
+    </aside>
+
+    <main class="main-content" id="main-content">
+        <h1>Content Management (Book Listings)</h1>
+        
+        <section class="control-panel" aria-label="Book Filters and Search">
+            <input type="text" id="bookSearch" placeholder="Search by title, author, or owner..." onkeyup="filterBooks()" aria-label="Search books">
+            
+            <select id="statusFilter" onchange="filterBooks()" aria-label="Filter by listing status">
+                <option value="">All Statuses</option>
+                <option value="Pending">Pending Approval</option>
+                <option value="Approved">Approved</option>
+                <option value="Removed">Removed/Draft</option>
+            </select>
+            
+            <select id="ownerFilter" onchange="filterBooks()" aria-label="Filter by listing owner">
+                <option value="">All Owners</option>
+                <option value="Aarav Sharma">Aarav Sharma</option>
+                <option value="Priya Singh">Priya Singh</option>
+                <option value="Vikram Jain">Vikram Jain</option>
+            </select>
+        </section>
+
+        <section class="book-table-container" aria-label="List of all book listings">
+            <table class="book-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Title/Author</th>
+                        <th>Owner</th>
+                        <th>Condition</th>
+                        <th>Price (₹)</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="bookTableBody">
+                    </tbody>
+            </table>
+        </section>
+    </main>
+
+    <script>
+        const BOOK_DATA = [
+            { id: 201, title: "The Great Gatsby", author: "F. Scott Fitzgerald", owner: "Priya Singh", condition: "Excellent", price: 350, status: "Approved" },
+            { id: 202, title: "Sapiens: A Brief History", author: "Yuval Noah Harari", owner: "Aarav Sharma", condition: "Good", price: 700, status: "Pending" },
+            { id: 203, title: "The Martian", author: "Andy Weir", owner: "Vikram Jain", condition: "New", price: 550, status: "Approved" },
+            { id: 204, title: "Python Crash Course", author: "Eric Matthes", owner: "Priya Singh", condition: "Good", price: 800, status: "Removed" },
+            { id: 205, title: "Advanced Physics Textbook", author: "Dr. A. K. Sharma", owner: "Aarav Sharma", condition: "Fair", price: 1200, status: "Pending" },
+            { id: 206, title: "Dune", author: "Frank Herbert", owner: "Vikram Jain", condition: "Excellent", price: 750, status: "Approved" },
+        ];
+        
+        const bookTableBody = document.getElementById('bookTableBody');
+
+
+        function getStatusBadge(status) {
+            const statusClass = status.toLowerCase();
+            return `<span class="badge ${statusClass}">${status}</span>`;
+        }
+        
+        function renderBooks(books) {
+            bookTableBody.innerHTML = '';
+            if (books.length === 0) {
+                 bookTableBody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 30px;">No books match your filter criteria.</td></tr>';
+                 return;
+            }
+
+            books.forEach(book => {
+                const isPending = book.status === 'Pending';
+                const actionButtons = `
+                    ${isPending ? `<button class="action-btn approve" onclick="updateBookStatus(${book.id}, 'Approved')">Approve</button>` : ''}
+                    <button class="action-btn" onclick="viewBookDetails(${book.id})">View/Edit</button>
+                    <button class="action-btn remove" onclick="updateBookStatus(${book.id}, 'Removed')">Remove</button>
+                `;
+                
+                const row = bookTableBody.insertRow();
+                row.innerHTML = `
+                    <td>${book.id}</td>
+                    <td><strong>${book.title}</strong><br>by ${book.author}</td>
+                    <td>${book.owner}</td>
+                    <td>${book.condition}</td>
+                    <td>₹${book.price}</td>
+                    <td>${getStatusBadge(book.status)}</td>
+                    <td>${actionButtons}</td>
+                `;
+            });
+        }
+        
+        // Filter and Search Logic
+        window.filterBooks = function() {
+            const searchTerm = document.getElementById('bookSearch').value.toLowerCase();
+            const statusFilter = document.getElementById('statusFilter').value;
+            const ownerFilter = document.getElementById('ownerFilter').value;
+            
+            const filtered = BOOK_DATA.filter(book => {
+                // Search filter
+                const searchMatch = (
+                    book.title.toLowerCase().includes(searchTerm) ||
+                    book.author.toLowerCase().includes(searchTerm) ||
+                    book.owner.toLowerCase().includes(searchTerm)
+                );
+                
+                // Status filter
+                const statusMatch = (statusFilter === "" || book.status === statusFilter);
+                
+                // Owner filter
+                const ownerMatch = (ownerFilter === "" || book.owner === ownerFilter);
+                
+                return searchMatch && statusMatch && ownerMatch;
+            });
+            
+            renderBooks(filtered);
+        }
+
+        // --- Action Simulations ---
+        
+        window.updateBookStatus = function(bookId, newStatus) {
+            if (confirm(`Are you sure you want to change the status of Book ID ${bookId} to: ${newStatus}?`)) {
+                const bookIndex = BOOK_DATA.findIndex(b => b.id === bookId);
+                if (bookIndex !== -1) {
+                    BOOK_DATA[bookIndex].status = newStatus;
+                    // Re-render the filtered list
+                    filterBooks();
+                    alert(`Book ${bookId} status updated to ${newStatus}.`);
+                }
+            }
+        };
+
+        window.viewBookDetails = function(bookId) {
+            const book = BOOK_DATA.find(b => b.id === bookId);
+            if (book) {
+                alert(`Viewing Details for Book ID: ${bookId}\nTitle: ${book.title}\nOwner: ${book.owner}\nPrice: ₹${book.price}\n\n(In a real application, a modal would open to edit all book details, including images.)`);
+            }
+        };
+        
+        // --- Authentication & Initialization ---
+        document.addEventListener('DOMContentLoaded', function() {
+            // Authentication Check (Same as Dashboard)
+            const adminData = localStorage.getItem('adminUser');
+            let admin = null;
+
+            try {
+                admin = adminData ? JSON.parse(adminData) : null;
+            } catch (e) { /* Error handling */ }
+
+            if (!admin || !admin.isAuthenticated) {
+                window.location.href = 'admin-login.html';
+                return;
+            }
+
+            // Check if a filter was passed from the dashboard (e.g., pending listings)
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('filter') === 'pending') {
+                document.getElementById('statusFilter').value = 'Pending';
+            }
+
+            // Initial render of the table
+            filterBooks();
+
+            // Logout Functionality (Same as Dashboard)
+            document.getElementById('logoutBtn').addEventListener('click', function(e) {
+                e.preventDefault();
+                localStorage.removeItem('adminUser');
+                alert('Admin Logged Out.');
+                window.location.href = 'admin-login.html';
+            });
+        });
+    </script>
+</body>
+</html>

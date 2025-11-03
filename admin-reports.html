@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookHive - Admin Analytics & Reports</title>
+    <style>
+        /* General Styles (Inherited from Dashboard for consistency) */
+        :root {
+            --primary-color: #264653; /* Dark Slate Blue */
+            --secondary-color: #2a9d8f; /* Teal */
+            --background-color: #eef3f9; /* Lightest Blue/Gray */
+            --card-bg: white;
+            --text-color: #333;
+            --accent-color: #e76f51; /* Coral */
+            --data-color-1: #3a86ff; /* Blue */
+            --data-color-2: #ffbe0b; /* Yellow */
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        /* --- Sidebar Navigation (Same as Dashboard) --- */
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            background-color: var(--primary-color);
+            color: white;
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding-top: 20px;
+            box-shadow: 4px 0 10px rgba(0, 0, 0, 0.1);
+            overflow-y: auto;
+            z-index: 100;
+        }
+        
+        .sidebar h2 {
+            text-align: center;
+            color: var(--secondary-color);
+            margin-bottom: 30px;
+            padding: 0 15px;
+            font-size: 1.5em;
+        }
+
+        .sidebar nav a {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 15px 25px;
+            border-left: 5px solid transparent;
+            transition: background-color 0.2s, border-left-color 0.2s;
+            font-weight: 500;
+        }
+
+        .sidebar nav a:hover, .sidebar nav a.active {
+            background-color: rgba(42, 157, 143, 0.5);
+            border-left-color: var(--secondary-color);
+            color: var(--secondary-color);
+        }
+        
+        /* --- Main Content Area --- */
+        .main-content {
+            margin-left: 250px;
+            padding: 30px;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin-top: 0;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 10px;
+            margin-bottom: 30px;
+            font-size: 2.2em;
+        }
+        
+        /* --- Report Grid --- */
+        .report-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 30px;
+        }
+        
+        .report-panel {
+            background-color: var(--card-bg);
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            border-top: 4px solid var(--secondary-color);
+        }
+        
+        .report-panel h2 {
+            color: var(--secondary-color);
+            font-size: 1.5em;
+            border-bottom: 1px dashed #eee;
+            padding-bottom: 10px;
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+
+        /* --- Chart Placeholder --- */
+        .chart-placeholder {
+            height: 250px;
+            background-color: #f0f4f8;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-style: italic;
+            color: #999;
+            font-size: 1.1em;
+            margin-bottom: 20px;
+            border: 1px dashed #ccc;
+        }
+
+        /* --- Report Tables --- */
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .report-table th, .report-table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .report-table th {
+            background-color: var(--primary-color);
+            color: white;
+            font-weight: 600;
+        }
+        
+        /* --- Report Actions --- */
+        .report-actions {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .report-actions button {
+            background-color: var(--accent-color);
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+        .report-actions button:hover {
+            background-color: #d15a3a;
+        }
+
+        /* Responsive Adjustments (Same as Dashboard) */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+            .main-content {
+                margin-left: 0;
+            }
+            .report-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    
+    <aside class="sidebar" role="navigation" aria-label="Admin Primary Navigation">
+        <h2>BookHive Admin</h2>
+        <nav>
+            <a href="admin-dashboard.html">📊 Dashboard</a>
+            <a href="admin-users.html">👥 User Management</a>
+            <a href="admin-books.html">📚 Content Management</a>
+            <a href="admin-transactions.html">💵 Transaction Monitoring</a>
+            <a href="admin-reports.html" class="active">📈 Analytics & Reports</a>
+            <a href="#" id="logoutBtn" role="button">➡️ Logout</a>
+            <a href="index.html">🏠 User Site</a>
+        </nav>
+    </aside>
+
+    <main class="main-content" id="main-content">
+        <h1>Platform Analytics & Reports</h1>
+        
+        <section class="report-grid" aria-label="Platform Performance Reports">
+            
+            <div class="report-panel" id="monthly-revenue-report">
+                <h2>💰 Monthly Revenue Trend</h2>
+                <div class="chart-placeholder">
+                    [Placeholder: Line Chart showing Monthly Revenue for last 6 months]
+                </div>
+                
+                <p><strong>YTD Total Revenue:</strong> ₹4,80,000</p>
+                <p><strong>Average Growth (Q4):</strong> +8.5%</p>
+                
+                <div class="report-actions">
+                    <button onclick="generateReport('monthly_revenue')">Generate Detailed PDF</button>
+                </div>
+            </div>
+            
+            <div class="report-panel" id="user-activity-report">
+                <h2>👥 User Acquisition & Activity</h2>
+                <div class="chart-placeholder">
+                    [Placeholder: Bar Chart showing New Users vs. Active Users]
+                </div>
+                
+                <table class="report-table" aria-label="User demographics summary">
+                    <thead>
+                        <tr>
+                            <th>Metric</th>
+                            <th>Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>New Registrations (Last 30 Days)</td><td>125</td></tr>
+                        <tr><td>Verified Users (%)</td><td>85%</td></tr>
+                        <tr><td>Inactive Users (90+ Days)</td><td>150</td></tr>
+                    </tbody>
+                </table>
+                
+                <div class="report-actions">
+                    <button onclick="generateReport('user_activity')">Export User Data (Excel)</button>
+                </div>
+            </div>
+            
+            <div class="report-panel" id="top-books-report">
+                <h2>📚 Top 5 Performing Books</h2>
+                <table class="report-table" aria-label="List of best selling and rented books">
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Title</th>
+                            <th>Trades (Buy/Rent)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>1</td><td>Python Crash Course</td><td>155</td></tr>
+                        <tr><td>2</td><td>The Great Gatsby</td><td>110</td></tr>
+                        <tr><td>3</td><td>Sapiens: A Brief History</td><td>98</td></tr>
+                        <tr><td>4</td><td>Advanced Physics Textbook</td><td>75</td></tr>
+                        <tr><td>5</td><td>Dune</td><td>62</td></tr>
+                    </tbody>
+                </table>
+                <div class="report-actions">
+                    <button onclick="generateReport('top_books')">View Full Inventory Report</button>
+                </div>
+            </div>
+
+            <div class="report-panel" id="ratings-health-report">
+                <h2>⭐ Platform Health: Reviews</h2>
+                <div class="chart-placeholder">
+                    [Placeholder: Pie Chart showing Distribution of 1 to 5 Star Ratings]
+                </div>
+                
+                <p><strong>Overall Average Rating:</strong> 4.6 / 5.0 (out of 5,120 reviews)</p>
+                <p><strong>Pending Reviews:</strong> 450</p>
+                
+                <div class="report-actions">
+                    <button onclick="generateReport('ratings_health')">Analyze Low Ratings (1-2 Stars)</button>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <script>
+        // --- Report Simulation ---
+        window.generateReport = function(reportName) {
+            let message = '';
+            
+            switch(reportName) {
+                case 'monthly_revenue':
+                    message = 'Simulating generation of the detailed Monthly Revenue PDF report... \n\n(This report includes profit margins, tax summaries, and cost breakdown.)';
+                    break;
+                case 'user_activity':
+                    message = 'Simulating export of comprehensive User Data to Excel, including full registration history and verification status.';
+                    break;
+                case 'top_books':
+                    message = 'Navigating to the Full Inventory Report which is a dynamic table allowing filtering by category, genre, and performance metrics.';
+                    window.location.href = 'admin-books.html?report=inventory';
+                    return; // Stop here to prevent alert and redirect
+                case 'ratings_health':
+                    message = 'Initiating detailed analysis of 1 and 2-star reviews to identify common issues and target specific sellers for coaching.';
+                    break;
+                default:
+                    message = 'Report generation requested for an unknown type.';
+            }
+            
+            alert(message);
+        };
+
+
+        // --- Authentication & Initialization ---
+        document.addEventListener('DOMContentLoaded', function() {
+            // Authentication Check (Same as Dashboard)
+            const adminData = localStorage.getItem('adminUser');
+            let admin = null;
+
+            try {
+                admin = adminData ? JSON.parse(adminData) : null;
+            } catch (e) { /* Error handling */ }
+
+            if (!admin || !admin.isAuthenticated) {
+                window.location.href = 'admin-login.html';
+                return;
+            }
+
+            // Logout Functionality (Same as Dashboard)
+            document.getElementById('logoutBtn').addEventListener('click', function(e) {
+                e.preventDefault();
+                localStorage.removeItem('adminUser');
+                alert('Admin Logged Out.');
+                window.location.href = 'admin-login.html';
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookHive - Admin Dashboard</title>
+    <style>
+        /* General Styles */
+        :root {
+            --primary-color: #264653; /* Dark Slate Blue */
+            --secondary-color: #2a9d8f; /* Teal */
+            --background-color: #eef3f9; /* Lightest Blue/Gray */
+            --card-bg: white;
+            --text-color: #333;
+            --accent-color: #e76f51; /* Coral */
+            --user-color: #3a86ff;
+            --transaction-color: #ffbe0b;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        /* --- Sidebar Navigation --- */
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            background-color: var(--primary-color);
+            color: white;
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding-top: 20px;
+            box-shadow: 4px 0 10px rgba(0, 0, 0, 0.1);
+            overflow-y: auto;
+            z-index: 100;
+        }
+        
+        .sidebar h2 {
+            text-align: center;
+            color: var(--secondary-color);
+            margin-bottom: 30px;
+            padding: 0 15px;
+            font-size: 1.5em;
+        }
+
+        .sidebar nav a {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 15px 25px;
+            border-left: 5px solid transparent;
+            transition: background-color 0.2s, border-left-color 0.2s;
+            font-weight: 500;
+        }
+
+        .sidebar nav a:hover, .sidebar nav a.active {
+            background-color: rgba(42, 157, 143, 0.5); /* Semi-transparent secondary */
+            border-left-color: var(--secondary-color);
+            color: var(--secondary-color);
+        }
+        
+        /* --- Main Content Area --- */
+        .main-content {
+            margin-left: 250px; /* Offset for the sidebar */
+            padding: 30px;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin-top: 0;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 10px;
+            margin-bottom: 30px;
+            font-size: 2.2em;
+        }
+
+        /* --- Info Cards --- */
+        .info-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .info-card {
+            background-color: var(--card-bg);
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            border-left: 6px solid;
+            transition: transform 0.2s;
+        }
+        .info-card:hover {
+            transform: translateY(-3px);
+        }
+        
+        .card-users { border-left-color: var(--user-color); }
+        .card-books { border-left-color: var(--secondary-color); }
+        .card-transactions { border-left-color: var(--transaction-color); }
+        .card-pending { border-left-color: var(--accent-color); }
+
+        .info-card h3 {
+            margin-top: 0;
+            font-size: 1.1em;
+            color: #666;
+        }
+        
+        .card-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin: 5px 0;
+            line-height: 1;
+        }
+        
+        /* --- Quick Actions / Reports --- */
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        
+        .analytics-panel {
+            background-color: var(--card-bg);
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            min-height: 300px;
+        }
+
+        .analytics-panel h2 {
+            color: var(--primary-color);
+            font-size: 1.5em;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+        
+        .quick-links a {
+            display: block;
+            padding: 10px;
+            margin-bottom: 10px;
+            background-color: var(--background-color);
+            color: var(--primary-color);
+            text-decoration: none;
+            border-radius: 5px;
+            transition: background-color 0.2s, color 0.2s;
+            font-weight: 500;
+        }
+        
+        .quick-links a:hover {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+        
+        /* Responsive Design: Media Queries */
+        @media (max-width: 1024px) {
+            .analytics-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                padding-bottom: 10px;
+            }
+            .sidebar nav {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 5px;
+            }
+            .sidebar nav a {
+                border-left: none;
+                border-bottom: 3px solid transparent;
+                padding: 10px 15px;
+            }
+            .sidebar nav a:hover, .sidebar nav a.active {
+                border-left-color: transparent;
+                border-bottom-color: var(--secondary-color);
+            }
+            .main-content {
+                margin-left: 0;
+                padding: 15px;
+            }
+            .info-cards-grid {
+                grid-template-columns: 1fr;
+            }
+            h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    
+    <aside class="sidebar" role="navigation" aria-label="Admin Primary Navigation">
+        <h2>BookHive Admin</h2>
+        <nav>
+            <a href="admin-dashboard.html" class="active">📊 Dashboard</a>
+            <a href="admin-users.html">👥 User Management</a>
+            <a href="admin-books.html">📚 Content Management</a>
+            <a href="admin-transactions.html">💵 Transaction Monitoring</a>
+            <a href="admin-reports.html">📈 Analytics & Reports</a>
+            <a href="#" id="logoutBtn" role="button">➡️ Logout</a>
+            <a href="index.html">🏠 User Site</a>
+        </nav>
+    </aside>
+
+    <main class="main-content" id="main-content">
+        <h1>Welcome, <span id="admin-username">Admin</span>!</h1>
+        
+        <section class="info-cards-grid" aria-label="Key Performance Indicators">
+            
+            <div class="info-card card-users">
+                <h3>Total Registered Users</h3>
+                <div class="card-value" id="total-users">1,540</div>
+                <p>+5% from last month</p>
+            </div>
+            
+            <div class="info-card card-books">
+                <h3>Total Book Listings</h3>
+                <div class="card-value" id="total-books">4,210</div>
+                <p>45 pending approval</p>
+            </div>
+            
+            <div class="info-card card-transactions">
+                <h3>Revenue YTD (Simulated)</h3>
+                <div class="card-value" id="total-revenue">₹4.8L</div>
+                <p>Avg. Transaction: ₹450</p>
+            </div>
+            
+            <div class="info-card card-pending">
+                <h3>Pending Disputes/Issues</h3>
+                <div class="card-value" id="pending-issues">12</div>
+                <p>Needs urgent attention</p>
+            </div>
+
+        </section>
+
+        <section class="analytics-grid" aria-label="System Analytics and Quick Actions">
+            
+            <div class="analytics-panel">
+                <h2>⚡ Quick Actions</h2>
+                <div class="quick-links">
+                    <a href="admin-books.html?filter=pending">Approve New Book Listings (45)</a>
+                    <a href="admin-users.html?filter=unverified">Verify Suspicious Accounts (3)</a>
+                    <a href="admin-transactions.html?filter=disputes">Resolve Transaction Disputes (12)</a>
+                    <a href="admin-reports.html?report=monthly_revenue">Generate Monthly Revenue Report</a>
+                </div>
+            </div>
+            
+            <div class="analytics-panel">
+                <h2>📈 Top Analytics Snippet</h2>
+                <p style="color: var(--secondary-color); font-weight: bold;">[Placeholder for Chart API]</p>
+                <p>Most-rented book this week:</p>
+                <p style="font-size: 1.1em;"><strong>Python Crash Course (98 rentals)</strong></p>
+                <p>Most active user:</p>
+                <p style="font-size: 1.1em;"><strong>TransactionKing (15 trades)</strong></p>
+            </div>
+
+        </section>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // --- Authentication Check (SIMULATED) ---
+            const adminData = localStorage.getItem('adminUser');
+            let admin = null;
+
+            try {
+                admin = adminData ? JSON.parse(adminData) : null;
+            } catch (e) {
+                console.error("Error parsing admin data:", e);
+            }
+
+            // Exception Handling: Redirect if not logged in
+            if (!admin || !admin.isAuthenticated) {
+                alert('Admin access required. Redirecting to Admin Login.');
+                window.location.href = 'admin-login.html';
+                return;
+            }
+
+            // Personalization
+            document.getElementById('admin-username').textContent = admin.username || 'Admin';
+
+            // Logout Functionality
+            document.getElementById('logoutBtn').addEventListener('click', function(e) {
+                e.preventDefault();
+                localStorage.removeItem('adminUser');
+                alert('Admin Logged Out.');
+                window.location.href = 'admin-login.html';
+            });
+        });
+    </script>
+</body>
+</html>

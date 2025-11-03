@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookHive - Exchange, Rent, & Buy Old Books</title>
+    <style>
+        /* General Styles */
+        :root {
+            --primary-color: #2a9d8f; /* Teal */
+            --secondary-color: #e9c46a; /* Saffron */
+            --background-color: #f7f9fb; /* Light Gray/Blue */
+            --text-color: #264653; /* Dark Blue */
+            --accent-color: #e76f51; /* Coral */
+            --link-color: #03a9f4; /* Bright Blue */
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            transition: background-color 0.3s;
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .logo a {
+            font-size: 2em;
+            font-weight: bold;
+            color: white;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+            padding: 8px 15px;
+            border-radius: 5px;
+            transition: background-color 0.3s, color 0.3s;
+            font-weight: 500;
+        }
+
+        .nav-links a:hover, .nav-links a:focus {
+            background-color: rgba(255, 255, 255, 0.2);
+            outline: 2px solid white; /* Accessibility focus indicator */
+            outline-offset: 2px;
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .hero {
+            background: linear-gradient(45deg, var(--secondary-color), var(--accent-color));
+            color: white;
+            padding: 60px 40px;
+            text-align: center;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .hero h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        .hero p {
+            font-size: 1.2em;
+            margin-bottom: 25px;
+        }
+
+        .cta-button {
+            display: inline-block;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 12px 25px;
+            text-decoration: none;
+            border-radius: 30px;
+            font-weight: bold;
+            transition: background-color 0.3s, transform 0.2s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .cta-button:hover, .cta-button:focus {
+            background-color: #21867a; /* Darker primary */
+            transform: scale(1.05);
+            outline: none;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .feature-card {
+            background-color: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            transition: transform 0.3s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .feature-card h3 {
+            color: var(--accent-color);
+            margin-top: 0;
+        }
+
+        .feature-icon {
+            font-size: 3em;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+        
+        /* Footer */
+        footer {
+            background-color: var(--text-color);
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin-top: 30px;
+        }
+
+        /* Accessibility: Skip to Content Link */
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 0;
+            background: var(--accent-color);
+            color: white;
+            padding: 8px;
+            z-index: 100;
+            text-decoration: none;
+        }
+
+        .skip-link:focus {
+            top: 0;
+        }
+
+        /* Responsive Design: Media Queries */
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                padding: 15px 20px;
+            }
+
+            .nav-links {
+                margin-top: 15px;
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .nav-links a {
+                margin-left: 0;
+                text-align: center;
+            }
+
+            .hero {
+                padding: 40px 20px;
+                border-radius: 10px;
+            }
+
+            .hero h1 {
+                font-size: 2.2em;
+            }
+
+            .features {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <a href="#main-content" class="skip-link" style="opacity: 1; color: #FFFFFF; background-color: #1c796f;">Skip to main content</a>
+    <header>
+        <div class="logo"><a href="index.html">📖 BookHive</a></div>
+        <nav class="nav-links" role="navigation" aria-label="Main Navigation">
+		
+            <a href="browse.html" style="opacity: 1; color: #FFFFFF; background-color: #1c796f;">Browse</a>
+            <a href="register.html"style="opacity: 1; color: #FFFFFF; background-color: #1c796f;">Register</a>
+            <a href="login.html"style="opacity: 1; color: #FFFFFF; background-color: #1c796f;">Login</a>
+            <a href="profile.html"style="opacity: 1; color: #FFFFFF; background-color: #1c796f;">Profile</a>
+        </nav>
+    </header>
+
+    <main id="main-content">
+        <section class="hero">
+            <h1>Your Next Chapter Starts Here.</h1>
+            <p>Exchange, rent, or buy pre-loved books easily and securely.</p>
+            <a href="register.html" class="cta-button" aria-label="Create an account" style="opacity: 1; color: #FFFFFF; background-color: #1c796f;">Join BookHive Today!</a>
+        </section>
+
+        <section class="features">
+            <div class="feature-card">
+                <span class="feature-icon" aria-hidden="true">🔄</span>
+                <h3>Book Exchange</h3>
+                <p>Upload your old books and find new treasures.</p>
+            </div>
+            <div class="feature-card">
+                <span class="feature-icon" aria-hidden="true">💰</span>
+                <h3>Rent or Buy</h3>
+                <p>Flexible options to either purchase or rent books for a limited time.</p>
+            </div>
+            <div class="feature-card">
+                <span class="feature-icon" aria-hidden="true">🛡️</span>
+                <h3>Secure Transactions</h3>
+                <p>Integrated, secure payment methods for peace of mind.</p>
+            </div>
+        </section>
+
+        <section style="margin-top: 40px; text-align: center;">
+            <h2>Project Pages Links</h2>
+            <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; margin-top: 20px;">
+                <a href="register.html" class="cta-button" style="opacity: 1; color: #FFFFFF; background-color: #1c796f;">Register</a>
+                <a href="login.html" class="cta-button" style="opacity: 1; color: #FFFFFF; background-color: #1c796f;">Login</a>
+                <a href="user_dashboard.html" class="cta-button" style="opacity: 1; color: #FFFFFF; background-color: #1c796f;">User Dashboard</a>
+                <a href="profile.html" class="cta-button" style="opacity: 1; color: #FFFFFF; background-color: #1c796f;">Profile</a>
+                <a href="upload.html" class="cta-button" style="opacity: 1; color: #FFFFFF; background-color: #1c796f;">Book Upload</a>
+                <a href="browse.html" class="cta-button" style="opacity: 1; color: #FFFFFF; background-color: #1c796f;">Browse Books</a>
+                <a href="book-details.html" class="cta-button" style="opacity: 1; color: #FFFFFF; background-color: #1c796f;">Book Details</a>
+                <a href="transaction.html" class="cta-button" style="opacity: 1; color: #FFFFFF; background-color: #1c796f;">Transaction</a>
+                <a href="user_reviews.html" class="cta-button" style="opacity: 1; color: #FFFFFF; background-color: #1c796f;">User Reviews</a>
+                <a href="chat.html" class="cta-button" style="opacity: 1; color: #FFFFFF; background-color: #1c796f;">Chat System</a>
+                <a href="admin-login.html" class="cta-button" style="opacity: 1; color: #FFFFFF; background-color: #1c796f;">Admin Login</a>
+                </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 BookHive. All rights reserved. | <a href="#" style="color: var(--secondary-color);">Privacy Policy</a></p>
+    </footer>
+</body>
+</html>

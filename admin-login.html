@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookHive - Admin Login</title>
+    <style>
+        /* General Styles */
+        :root {
+            --primary-color: #264653; /* Dark Slate Blue */
+            --secondary-color: #e76f51; /* Coral */
+            --background-color: #f4f6f9; /* Light Pale Blue */
+            --card-bg: white;
+            --text-color: #333;
+            --error-color: #c94444;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--primary-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .login-container {
+            width: 90%;
+            max-width: 400px;
+            background-color: var(--card-bg);
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            border-top: 5px solid var(--secondary-color);
+            text-align: center;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 5px;
+            font-size: 2em;
+        }
+        
+        .logo-text {
+            color: var(--secondary-color);
+            font-size: 0.9em;
+            margin-bottom: 30px;
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: var(--text-color);
+        }
+
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            border-color: var(--secondary-color);
+            outline: none;
+            box-shadow: 0 0 5px rgba(231, 111, 81, 0.5);
+        }
+
+        .error-message {
+            color: var(--error-color);
+            font-size: 0.9em;
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #ffe6e6;
+            border-radius: 4px;
+            display: none;
+        }
+
+        button {
+            width: 100%;
+            background-color: var(--secondary-color);
+            color: white;
+            padding: 14px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: bold;
+            transition: background-color 0.3s, transform 0.2s;
+        }
+
+        button:hover, button:focus {
+            background-color: #d15a3a;
+            transform: translateY(-2px);
+            outline: 3px solid var(--primary-color);
+            outline-offset: 2px;
+        }
+
+        .back-link {
+            display: block;
+            margin-top: 25px;
+            color: var(--primary-color);
+            text-decoration: none;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <main id="main-content">
+        <div class="login-container" role="form" aria-label="Administrator Login">
+            <span style="font-size: 2.5em; color: var(--secondary-color);" aria-hidden="true">🔑</span>
+            <h1>Admin Portal</h1>
+            <span class="logo-text">BookHive Management System</span>
+            
+            <form id="adminLoginForm">
+                
+                <div class="form-group">
+                    <label for="username">Admin Username</label>
+                    <input type="text" id="username" name="username" required placeholder="Enter admin username" aria-required="true">
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required placeholder="Enter password" aria-required="true">
+                </div>
+                
+                <div id="login-error" class="error-message" role="alert" aria-live="assertive"></div>
+
+                <button type="submit">Log In</button>
+            </form>
+            
+            <a href="index.html" class="back-link">← Back to User Homepage</a>
+        </div>
+    </main>
+
+    <script>
+        // --- Simulated Admin Credentials ---
+        const VALID_ADMIN_USER = 'admin';
+        const VALID_ADMIN_PASS = 'admin123'; // Note: In a real app, this would be encrypted and checked server-side.
+
+        document.getElementById('adminLoginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const usernameInput = document.getElementById('username');
+            const passwordInput = document.getElementById('password');
+            const errorMessage = document.getElementById('login-error');
+
+            const username = usernameInput.value.trim();
+            const password = passwordInput.value.trim();
+            
+            // Reset error state
+            errorMessage.style.display = 'none';
+
+            if (username === VALID_ADMIN_USER && password === VALID_ADMIN_PASS) {
+                // Successful Login Simulation
+                console.log("Admin Login Successful!");
+                
+                // Simulate setting admin state in localStorage
+                localStorage.setItem('adminUser', JSON.stringify({ 
+                    username: username, 
+                    isAuthenticated: true,
+                    lastLogin: new Date().toISOString()
+                }));
+                
+                // Redirect to Admin Dashboard
+                window.location.href = 'admin-dashboard.html';
+
+            } else {
+                // Failed Login Simulation
+                errorMessage.textContent = 'Invalid credentials. Access denied.';
+                errorMessage.style.display = 'block';
+                
+                // Accessibility: Focus on the username field after failure
+                usernameInput.focus();
+                
+                // Clear the password field for security
+                passwordInput.value = '';
+            }
+        });
+    </script>
+</body>
+</html>

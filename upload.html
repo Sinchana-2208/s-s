@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookHive - Upload Book</title>
+    <style>
+        /* General Styles */
+        :root {
+            --primary-color: #2a9d8f; /* Teal */
+            --secondary-color: #e9c46a; /* Saffron */
+            --background-color: #f0f7f4; /* Light Mint */
+            --card-bg: white;
+            --text-color: #264653; /* Dark Blue */
+            --error-color: #e76f51; /* Coral */
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px 40px;
+            text-align: center;
+        }
+
+        header a {
+            color: var(--secondary-color);
+            text-decoration: none;
+            margin: 0 10px;
+            font-weight: bold;
+            transition: color 0.3s;
+        }
+
+        header a:hover {
+            color: white;
+        }
+
+        main {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .upload-container {
+            background-color: var(--card-bg);
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border-left: 8px solid var(--secondary-color);
+        }
+
+        h1 {
+            color: var(--text-color);
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 2.5em;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px 30px;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-group {
+            margin-bottom: 5px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--secondary-color);
+            outline: none;
+            box-shadow: 0 0 5px rgba(233, 196, 106, 0.7);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        /* File Upload Styling */
+        input[type="file"] {
+            padding: 10px;
+            border: 2px dashed #ccc;
+            background-color: var(--f0f7f4);
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        
+        #preview-images {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        #preview-images img {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 5px;
+            border: 2px solid var(--primary-color);
+        }
+
+        .error-message {
+            color: var(--error-color);
+            font-size: 0.9em;
+            margin-top: 5px;
+            display: none;
+        }
+
+        button {
+            width: 100%;
+            background-color: var(--error-color);
+            color: white;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.2em;
+            font-weight: bold;
+            transition: background-color 0.3s, transform 0.2s;
+            margin-top: 20px;
+        }
+
+        button:hover, button:focus {
+            background-color: #d15f40;
+            transform: translateY(-2px);
+            outline: 3px solid var(--primary-color);
+            outline-offset: 2px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            .upload-container {
+                padding: 25px;
+                margin: 0 10px;
+            }
+            h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header role="banner">
+        <nav role="navigation" aria-label="Upload Header Navigation">
+            <a href="user_dashboard.html">🏠 Dashboard</a>
+            |
+            <a href="browse.html">🔍 Browse Books</a>
+            |
+            <a href="index.html">🌐 Home</a>
+        </nav>
+    </header>
+
+    <main id="main-content">
+        <div class="upload-container">
+            <h1>List Your Old Book for Exchange!</h1>
+            <p>Fill in the details below to give your book a new home.</p>
+            <form id="bookUploadForm" aria-label="Book Upload Form">
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="title">Book Title</label>
+                        <input type="text" id="title" name="title" required aria-required="true" aria-describedby="title-error">
+                        <div id="title-error" class="error-message" role="alert" aria-live="assertive"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="author">Author Name</label>
+                        <input type="text" id="author" name="author" required aria-required="true" aria-describedby="author-error">
+                        <div id="author-error" class="error-message" role="alert" aria-live="assertive"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="edition">Edition / Year</label>
+                        <input type="text" id="edition" name="edition" placeholder="e.g., 3rd Edition or 2018" aria-describedby="edition-error">
+                        <div id="edition-error" class="error-message" role="alert" aria-live="assertive"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="condition">Book Condition</label>
+                        <select id="condition" name="condition" required aria-required="true">
+                            <option value="">Select Condition</option>
+                            <option value="new">Like New (Unread)</option>
+                            <option value="excellent">Excellent (Minor wear)</option>
+                            <option value="good">Good (Normal wear)</option>
+                            <option value="fair">Fair (Significant wear)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="price">Selling / Rental Price (in ₹)</label>
+                        <input type="number" id="price" name="price" required min="0" step="1" placeholder="Minimum Price: 100" aria-describedby="price-error">
+                        <div id="price-error" class="error-message" role="alert" aria-live="assertive"></div>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="rentalTerms">Rental Terms (If applicable)</label>
+                        <textarea id="rentalTerms" name="rentalTerms" placeholder="e.g., ₹50/week, deposit of ₹300"></textarea>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="bookImage">Upload Book Images (Max 3)</label>
+                        <input type="file" id="bookImage" name="bookImage" accept="image/jpeg, image/png" multiple required aria-required="true" aria-describedby="image-error">
+                        <div id="image-error" class="error-message" role="alert" aria-live="assertive"></div>
+                        <div id="preview-images" aria-label="Image Previews"></div>
+                    </div>
+                </div>
+
+                <button type="submit">Submit Book for Review</button>
+            </form>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // --- Simulated Auth Check ---
+            const currentUserData = localStorage.getItem('currentUser');
+            let currentUser = null;
+
+            try {
+                currentUser = currentUserData ? JSON.parse(currentUserData) : null;
+            } catch (e) {
+                console.error("Error parsing user data:", e);
+            }
+
+            if (!currentUser || !currentUser.isAuthenticated) {
+                alert('You must be logged in to upload a book. Redirecting to Login.');
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // --- Image Preview Logic ---
+            const imageInput = document.getElementById('bookImage');
+            const previewContainer = document.getElementById('preview-images');
+            
+            imageInput.addEventListener('change', function() {
+                previewContainer.innerHTML = ''; // Clear previous previews
+                const files = imageInput.files;
+
+                if (files.length > 3) {
+                    alert("You can only upload a maximum of 3 images.");
+                    imageInput.value = ''; // Clear selection
+                    return;
+                }
+
+                Array.from(files).forEach(file => {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        const img = document.createElement('img');
+                        img.src = e.target.result;
+                        img.alt = `Preview of uploaded book image: ${file.name}`;
+                        previewContainer.appendChild(img);
+                    };
+                    reader.readAsDataURL(file);
+                });
+            });
+
+            // --- Form Submission and Validation ---
+            document.getElementById('bookUploadForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                let isValid = true;
+                
+                // Fields
+                const title = document.getElementById('title').value.trim();
+                const author = document.getElementById('author').value.trim();
+                const price = document.getElementById('price').value;
+                const files = imageInput.files;
+                
+                // Error Elements
+                const titleError = document.getElementById('title-error');
+                const authorError = document.getElementById('author-error');
+                const priceError = document.getElementById('price-error');
+                const imageError = document.getElementById('image-error');
+                
+                // Reset errors
+                document.querySelectorAll('.error-message').forEach(el => {
+                    el.style.display = 'none';
+                    el.textContent = '';
+                });
+
+                // 1. Title Validation (min 3 chars)
+                if (title.length < 3) {
+                    titleError.textContent = 'Book title must be at least 3 characters long.';
+                    titleError.style.display = 'block';
+                    isValid = false;
+                }
+
+                // 2. Author Validation (min 3 chars, letters/spaces only)
+                const authorRegex = /^[a-zA-Z\s.]{3,}$/;
+                if (!authorRegex.test(author)) {
+                    authorError.textContent = 'Author name must be at least 3 characters and contain only letters and spaces.';
+                    authorError.style.display = 'block';
+                    isValid = false;
+                }
+
+                // 3. Price Validation (must be > 0)
+                if (parseFloat(price) <= 0) {
+                    priceError.textContent = 'Price must be greater than 0.';
+                    priceError.style.display = 'block';
+                    isValid = false;
+                }
+
+                // 4. Image Upload Validation
+                if (files.length === 0) {
+                    imageError.textContent = 'Please upload at least one image of the book.';
+                    imageError.style.display = 'block';
+                    isValid = false;
+                } else if (files.length > 3) {
+                    imageError.textContent = 'Maximum 3 images allowed.';
+                    imageError.style.display = 'block';
+                    isValid = false;
+                }
+
+                // --- Success Logic ---
+                if (isValid) {
+                    // In a real application, you would use FormData to send data and files to a backend.
+                    // Here, we simulate success.
+                    console.log('Simulated Book Data:', { title, author, price, imagesCount: files.length });
+                    alert(`Book "${title}" submitted successfully for admin review! Redirecting to Dashboard.`);
+                    
+                    // Redirect as requested
+                    window.location.href = 'user_dashboard.html';
+
+                } else {
+                    alert('Please correct the errors in the form before submitting.');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

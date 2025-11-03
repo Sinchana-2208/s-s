@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookHive - Secure Transaction</title>
+    <style>
+        /* General Styles */
+        :root {
+            --primary-color: #e76f51; /* Coral */
+            --secondary-color: #2a9d8f; /* Teal */
+            --background-color: #fff9f6; /* Very light Coral */
+            --card-bg: white;
+            --text-color: #264653; /* Dark Blue */
+            --success-color: #57cc99; /* Mint Green */
+            --error-color: #c94444; /* Dark Red */
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px 40px;
+            text-align: center;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            margin: 0 10px;
+            font-weight: 500;
+        }
+
+        main {
+            max-width: 950px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+
+        .checkout-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+        }
+
+        .payment-section, .summary-section {
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        /* --- Payment Section --- */
+        .payment-section h2 {
+            color: var(--secondary-color);
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+
+        .payment-methods {
+            margin-bottom: 20px;
+            border: 1px solid var(--secondary-color);
+            border-radius: 8px;
+            padding: 15px;
+        }
+
+        .payment-method {
+            margin-bottom: 15px;
+            cursor: pointer;
+            padding: 10px;
+            border: 2px solid transparent;
+            border-radius: 5px;
+            transition: border-color 0.3s, background-color 0.3s;
+        }
+
+        .payment-method:hover {
+            background-color: #f5f5f5;
+        }
+
+        .payment-method input[type="radio"]:checked + label {
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .payment-method input[type="radio"]:checked {
+            border-color: var(--primary-color);
+        }
+
+        .payment-details-form {
+            border-top: 1px dashed #ccc;
+            padding-top: 20px;
+            margin-top: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        input[type="text"], input[type="tel"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+
+        .error-message {
+            color: var(--error-color);
+            font-size: 0.85em;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        /* --- Summary Section --- */
+        .summary-section {
+            border-left: 5px solid var(--primary-color);
+            order: 2; /* Ensure it stays right on desktop */
+        }
+        
+        .summary-section h2 {
+            color: var(--primary-color);
+            margin-top: 0;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px dotted #ccc;
+            font-size: 1em;
+        }
+
+        .summary-item:last-of-type {
+            border-bottom: none;
+        }
+
+        .total-item {
+            font-size: 1.3em;
+            font-weight: bold;
+            padding: 15px 0;
+            border-top: 2px solid var(--secondary-color);
+            margin-top: 15px;
+        }
+
+        .secure-note {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 0.9em;
+            color: var(--success-color);
+            font-weight: bold;
+        }
+
+        .place-order-button {
+            width: 100%;
+            padding: 15px;
+            background-color: var(--success-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.2s;
+            margin-top: 20px;
+        }
+
+        .place-order-button:hover, .place-order-button:focus {
+            background-color: #4dbf8a;
+            transform: translateY(-2px);
+            outline: 3px solid var(--primary-color);
+            outline-offset: 2px;
+        }
+        
+        /* Responsive Design: Media Queries */
+        @media (max-width: 800px) {
+            .checkout-grid {
+                grid-template-columns: 1fr;
+            }
+            .summary-section {
+                order: -1; /* Move summary to the top on mobile */
+            }
+        }
+    </style>
+</head>
+<body>
+    <header role="banner">
+        <nav role="navigation" aria-label="Transaction Header Navigation">
+            <a href="index.html">🏠 Home</a>
+            |
+            <a href="browse.html">🔍 Browse</a>
+            |
+            <a id="backToBook" href="book-details.html">⬅️ Back to Book</a>
+        </nav>
+    </header>
+
+    <main id="main-content">
+        <h1>Secure Checkout for Your BookHive Order</h1>
+        <form id="transactionForm" aria-label="Secure Payment Form">
+            <div class="checkout-grid">
+                
+                <section class="payment-section" aria-label="Payment Methods and Information">
+                    <h2>Select Payment Method</h2>
+                    <div class="payment-methods" role="radiogroup" aria-labelledby="payment-label">
+                        <label id="payment-label" style="display:none;">Choose a payment method</label>
+                        
+                        <div class="payment-method">
+                            <input type="radio" id="upi" name="paymentMethod" value="upi" required>
+                            <label for="upi">💰 UPI (Google Pay, PhonePe, Paytm)</label>
+                        </div>
+                        
+                        <div class="payment-method">
+                            <input type="radio" id="razorpay" name="paymentMethod" value="razorpay">
+                            <label for="razorpay">💳 Razorpay (Card/Net Banking)</label>
+                        </div>
+                        
+                        <div class="payment-method">
+                            <input type="radio" id="paypal" name="paymentMethod" value="paypal">
+                            <label for="paypal">🌍 PayPal</label>
+                        </div>
+                    </div>
+
+                    <div id="upi-details" class="payment-details-form" style="display: none;">
+                        <h3>UPI Details</h3>
+                        <div class="form-group">
+                            <label for="upiId">Enter UPI ID:</label>
+                            <input type="text" id="upiId" placeholder="username@bank" aria-describedby="upi-error">
+                            <div id="upi-error" class="error-message" role="alert" aria-live="assertive"></div>
+                        </div>
+                    </div>
+                    
+                    <div id="card-details" class="payment-details-form" style="display: none;">
+                        <h3>Card Details (Razorpay)</h3>
+                        <div class="form-group">
+                            <label for="cardNumber">Card Number:</label>
+                            <input type="tel" id="cardNumber" placeholder="xxxx xxxx xxxx xxxx" pattern="\d{4} \d{4} \d{4} \d{4}" aria-describedby="card-error">
+                            <div id="card-error" class="error-message" role="alert" aria-live="assertive"></div>
+                        </div>
+                        <div class="form-group" style="display: flex; gap: 10px;">
+                            <div style="flex: 1;">
+                                <label for="expiry">Expiry (MM/YY):</label>
+                                <input type="text" id="expiry" placeholder="MM/YY">
+                            </div>
+                            <div style="flex: 1;">
+                                <label for="cvv">CVV:</label>
+                                <input type="tel" id="cvv" placeholder="CVV" maxlength="4">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <h2>Shipping Address</h2>
+                    <div class="form-group">
+                        <label for="shippingAddress">Current Shipping Address (Edit in <a href="profile.html" style="color: var(--secondary-color);">Profile</a>)</label>
+                        <input type="text" id="shippingAddress" value="45 Book Street, Knowledge City, 110001" readonly aria-readonly="true">
+                    </div>
+
+                </section>
+                
+                <section class="summary-section" aria-label="Order Summary">
+                    <h2>Order Summary</h2>
+                    <div class="summary-content">
+                        <div class="summary-item">
+                            <span>Item (<span id="type-label"></span>)</span>
+                            <span id="item-price">₹0</span>
+                        </div>
+                        <div class="summary-item">
+                            <span>Seller Fee (2%)</span>
+                            <span id="fee-amount">₹0</span>
+                        </div>
+                        <div class="summary-item">
+                            <span>Shipping/Handling</span>
+                            <span id="shipping-cost">₹50</span>
+                        </div>
+                        <div class="total-item summary-item">
+                            <span>Total Payable</span>
+                            <span id="total-payable">₹0</span>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="place-order-button" id="placeOrderBtn">Confirm & Pay</button>
+                    
+                    <p class="secure-note" role="note">🔒 All transactions are secured and monitored by BookHive.</p>
+                </section>
+            </div>
+        </form>
+    </main>
+
+    <script>
+        const BASE_SHIPPING = 50; // Fixed shipping cost
+        let transactionType = 'buy';
+        let bookId = 1;
+        let basePrice = 0;
+
+        // Simulated data (matching book details logic)
+        const BOOK_DATA = {
+            1: { title: "The Great Gatsby", price: 350, rentalPrice: 70 },
+            2: { title: "Advanced Physics for Engineers", price: 1200, rentalPrice: 0 }
+        };
+
+        // --- Core Functions ---
+
+        function updateSummary(price) {
+            basePrice = price;
+            const fee = price * 0.02; // 2% fee simulation
+            const total = price + fee + BASE_SHIPPING;
+
+            document.getElementById('item-price').textContent = `₹${price.toFixed(2)}`;
+            document.getElementById('fee-amount').textContent = `₹${fee.toFixed(2)}`;
+            document.getElementById('shipping-cost').textContent = `₹${BASE_SHIPPING.toFixed(2)}`;
+            document.getElementById('total-payable').textContent = `₹${total.toFixed(2)}`;
+            
+            document.getElementById('placeOrderBtn').textContent = `Confirm & Pay ₹${total.toFixed(2)}`;
+        }
+        
+        function handlePaymentMethodChange() {
+            const selectedMethod = document.querySelector('input[name="paymentMethod"]:checked').value;
+            
+            // Hide all detail forms
+            document.querySelectorAll('.payment-details-form').forEach(el => el.style.display = 'none');
+            
+            // Show the relevant form and set fields as required/not required
+            let currentDetailsForm;
+            if (selectedMethod === 'upi') {
+                currentDetailsForm = document.getElementById('upi-details');
+                document.getElementById('upiId').required = true;
+                document.getElementById('cardNumber').required = false;
+            } else if (selectedMethod === 'razorpay') {
+                currentDetailsForm = document.getElementById('card-details');
+                document.getElementById('upiId').required = false;
+                document.getElementById('cardNumber').required = true;
+            } else {
+                 document.getElementById('upiId').required = false;
+                 document.getElementById('cardNumber').required = false;
+            }
+            
+            if (currentDetailsForm) {
+                currentDetailsForm.style.display = 'block';
+            }
+        }
+        
+        function validateForm() {
+            let isValid = true;
+            const selectedMethod = document.querySelector('input[name="paymentMethod"]:checked')?.value;
+            
+            // 1. UPI Validation (if selected)
+            if (selectedMethod === 'upi') {
+                const upiId = document.getElementById('upiId').value.trim();
+                const upiRegex = /^[\w.-]+@[\w.-]+$/; // Basic UPI format
+                const upiError = document.getElementById('upi-error');
+
+                if (!upiRegex.test(upiId)) {
+                    upiError.textContent = 'Please enter a valid UPI ID (e.g., user@bank).';
+                    upiError.style.display = 'block';
+                    isValid = false;
+                } else {
+                    upiError.style.display = 'none';
+                }
+            }
+            
+            // 2. Card Validation (if selected)
+            if (selectedMethod === 'razorpay') {
+                const cardNumber = document.getElementById('cardNumber').value.trim().replace(/\s/g, '');
+                const cardError = document.getElementById('card-error');
+                
+                // Basic 16-digit card number check
+                if (!/^\d{16}$/.test(cardNumber)) {
+                    cardError.textContent = 'Card number must be 16 digits.';
+                    cardError.style.display = 'block';
+                    isValid = false;
+                } else {
+                    cardError.style.display = 'none';
+                }
+                // (More complex validation for CVV, Expiry omitted for brevity)
+            }
+            
+            if (!selectedMethod) {
+                alert("Please select a payment method.");
+                isValid = false;
+            }
+
+            return isValid;
+        }
+
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // --- Initialization based on URL parameters ---
+            const urlParams = new URLSearchParams(window.location.search);
+            bookId = urlParams.get('bookId') || '1'; 
+            transactionType = urlParams.get('type') || 'buy';
+            
+            const book = BOOK_DATA[bookId];
+
+            if (!book) {
+                 // Exception: Book not found
+                alert('Transaction failed: Book details missing.');
+                window.location.href = 'browse.html';
+                return;
+            }
+            
+            // Determine the price based on transaction type
+            const priceToUse = transactionType === 'rent' ? book.rentalPrice : book.price;
+            
+            if (priceToUse === 0 && transactionType === 'rent') {
+                 // Exception: Attempting to rent a non-rentable book
+                 alert('Error: This book is not available for rent. Redirecting to details.');
+                 window.location.href = `book-details.html?id=${bookId}`;
+                 return;
+            }
+
+            // Update Summary and Labels
+            document.getElementById('type-label').textContent = transactionType.toUpperCase();
+            document.getElementById('placeOrderBtn').textContent = `Confirm & Pay for ${transactionType.toUpperCase()}`;
+            updateSummary(priceToUse);
+            
+            // Update back button link
+            document.getElementById('backToBook').href = `book-details.html?id=${bookId}`;
+            
+            // --- Event Listeners ---
+            
+            // Listen for payment method change
+            document.querySelectorAll('input[name="paymentMethod"]').forEach(radio => {
+                radio.addEventListener('change', handlePaymentMethodChange);
+            });
+
+            // Listen for form submission (Payment Initiation)
+            document.getElementById('transactionForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Exception Handling & Validation
+                if (!validateForm()) {
+                    alert('Please complete all required payment details correctly.');
+                    return;
+                }
+                
+                // SIMULATION OF SECURE TRANSACTION
+                const totalAmount = parseFloat(document.getElementById('total-payable').textContent.replace('₹', ''));
+                const selectedMethod = document.querySelector('input[name="paymentMethod"]:checked').value;
+                
+                alert(`Initiating secure payment of ₹${totalAmount.toFixed(2)} via ${selectedMethod.toUpperCase()}... \n\n(Simulated: Payment Successful!)`);
+                
+                // SIMULATED SUCCESS REDIRECTION (to Communication System)
+                // The next step in the user flow should be to communicate with the seller.
+                window.location.href = `chat.html?orderId=${bookId}&status=success`;
+            });
+            
+            // Load a default method on page load for accessibility (e.g., UPI)
+            document.getElementById('upi').checked = true;
+            handlePaymentMethodChange(); 
+        });
+    </script>
+</body>
+</html>

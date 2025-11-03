@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookHive - In-App Chat</title>
+    <style>
+        /* General Styles */
+        :root {
+            --primary-color: #3a86ff; /* Bright Blue */
+            --secondary-color: #ffbe0b; /* Yellow/Amber */
+            --background-color: #f8f9fa; /* Light Background */
+            --chat-bg: white;
+            --sender-bubble: var(--primary-color);
+            --receiver-bubble: #e9ecef; /* Light Gray */
+            --text-color: #212529; /* Dark Text */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.4;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px 40px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        header a {
+            color: var(--secondary-color);
+            text-decoration: none;
+            margin: 0 10px;
+            font-weight: bold;
+        }
+
+        main {
+            max-width: 900px;
+            width: 95%;
+            margin: 30px auto;
+            flex-grow: 1;
+        }
+
+        .chat-container {
+            display: flex;
+            background-color: var(--chat-bg);
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            height: 70vh; /* Set a fixed height for chat interface */
+            min-height: 500px;
+        }
+        
+        /* --- Contact List (Left) --- */
+        .contact-list {
+            flex: 0 0 250px;
+            border-right: 1px solid #dee2e6;
+            overflow-y: auto;
+            background-color: #f1f3f5;
+        }
+
+        .contact-list h2 {
+            font-size: 1.2em;
+            color: var(--primary-color);
+            padding: 15px;
+            margin: 0;
+            border-bottom: 1px solid #dee2e6;
+            text-align: center;
+        }
+
+        .contact-item {
+            padding: 15px;
+            border-bottom: 1px solid #e9ecef;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            display: flex;
+            align-items: center;
+        }
+
+        .contact-item:hover, .contact-item.active {
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+        }
+        
+        .contact-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--sender-bubble);
+            color: white;
+            text-align: center;
+            line-height: 40px;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        /* --- Chat Window (Right) --- */
+        .chat-window {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            padding: 15px;
+            border-bottom: 1px solid #dee2e6;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: var(--text-color);
+            background-color: var(--background-color);
+        }
+
+        .messages {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 10 10"><circle fill="%23f8f9fa" cx="5" cy="5" r="5"/></svg>');
+            background-repeat: repeat;
+        }
+
+        .message {
+            display: flex;
+            margin-bottom: 15px;
+        }
+
+        .message.sender {
+            justify-content: flex-end;
+        }
+        
+        .message.receiver {
+            justify-content: flex-start;
+        }
+
+        .bubble {
+            max-width: 70%;
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-size: 0.95em;
+            position: relative;
+            word-wrap: break-word;
+        }
+        
+        .sender .bubble {
+            background-color: var(--sender-bubble);
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+
+        .receiver .bubble {
+            background-color: var(--receiver-bubble);
+            color: var(--text-color);
+            border-bottom-left-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        .chat-input {
+            border-top: 1px solid #dee2e6;
+            padding: 15px;
+            display: flex;
+            background-color: white;
+        }
+
+        #messageInput {
+            flex-grow: 1;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 20px;
+            margin-right: 10px;
+            font-size: 1em;
+        }
+
+        #sendButton {
+            padding: 10px 20px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.2s;
+        }
+
+        #sendButton:hover, #sendButton:focus {
+            background-color: #3371db;
+            outline: 3px solid var(--secondary-color);
+            outline-offset: 2px;
+        }
+
+        /* Accessibility/Placeholder for Empty Chat */
+        .empty-chat-placeholder {
+            text-align: center;
+            padding: 50px;
+            color: #aaa;
+            font-style: italic;
+        }
+
+        /* Responsive Design: Media Queries */
+        @media (max-width: 768px) {
+            .chat-container {
+                flex-direction: column;
+                height: 85vh;
+            }
+            
+            .contact-list {
+                flex: 0 0 150px;
+                border-right: none;
+                border-bottom: 1px solid #dee2e6;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header role="banner">
+        <nav role="navigation" aria-label="Chat Header Navigation">
+            <a href="user_dashboard.html">🏠 Dashboard</a>
+            |
+            <a href="browse.html">🔍 Browse</a>
+            |
+            <a href="transaction.html">💵 Transactions</a>
+        </nav>
+    </header>
+
+    <main id="main-content">
+        <div class="chat-container">
+            
+            <aside class="contact-list" role="complementary" aria-label="Recent Chat Contacts">
+                <h2>Recent Chats</h2>
+                <div id="contactListArea" role="tablist">
+                    </div>
+            </aside>
+
+            <section class="chat-window" role="log" aria-live="polite">
+                <div class="chat-header" id="currentChatHeader">Select a chat to begin messaging.</div>
+                
+                <div class="messages" id="messagesArea" tabindex="0">
+                    <div class="empty-chat-placeholder">Start a conversation with a seller or buyer!</div>
+                </div>
+
+                <div class="chat-input">
+                    <input type="text" id="messageInput" placeholder="Type your message here..." aria-label="Message input field" disabled>
+                    <button id="sendButton" aria-label="Send message" disabled>Send</button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        const CURRENT_USER_NAME = "MyBookHiveUser";
+        let activeContactId = null;
+
+        // Simulated Chat Data Structure (messages stored by contact ID)
+        const CHAT_DATA = {
+            'seller1': {
+                name: "BookWorm Seller",
+                messages: [
+                    { sender: 'receiver', text: "Hello, is the Great Gatsby book still available for rent?", time: "10:00 AM" },
+                    { sender: 'sender', text: "Yes, it is! When are you looking to pick it up or have it shipped?", time: "10:05 AM" }
+                ]
+            },
+            'buyer2': {
+                name: "Physics Buyer",
+                messages: [
+                    { sender: 'receiver', text: "I bought the Physics book. Can you confirm the shipment tracking details?", time: "11:30 AM" },
+                ]
+            },
+            'admin': {
+                 name: "BookHive Support",
+                 messages: [
+                    { sender: 'receiver', text: "Welcome to BookHive. Let us know if you have any platform issues.", time: "12:00 PM" }
+                ]
+            }
+        };
+
+        const contactListArea = document.getElementById('contactListArea');
+        const messagesArea = document.getElementById('messagesArea');
+        const messageInput = document.getElementById('messageInput');
+        const sendButton = document.getElementById('sendButton');
+        const currentChatHeader = document.getElementById('currentChatHeader');
+
+        // --- Core Functions ---
+
+        // 1. Render Contact List
+        function renderContactList() {
+            contactListArea.innerHTML = '';
+            Object.keys(CHAT_DATA).forEach(id => {
+                const contact = CHAT_DATA[id];
+                const lastMessage = contact.messages[contact.messages.length - 1];
+                const isActive = id === activeContactId ? 'active' : '';
+
+                const item = document.createElement('div');
+                item.className = `contact-item ${isActive}`;
+                item.setAttribute('role', 'tab');
+                item.setAttribute('aria-selected', isActive === 'active');
+                item.setAttribute('tabindex', '0');
+                item.setAttribute('id', `contact-${id}`);
+                item.setAttribute('data-id', id);
+
+                item.innerHTML = `
+                    <div class="contact-avatar" aria-hidden="true">${contact.name.charAt(0)}</div>
+                    <div>
+                        <strong>${contact.name}</strong>
+                        <p style="font-size: 0.8em; color: #6c757d; margin: 0;">${lastMessage ? lastMessage.text.substring(0, 25) + '...' : 'New chat'}</p>
+                    </div>
+                `;
+                item.addEventListener('click', () => setActiveChat(id));
+                contactListArea.appendChild(item);
+            });
+        }
+        
+        // 2. Set Active Chat and Render Messages
+        function setActiveChat(id) {
+            // Deselect previous contact
+            if (activeContactId) {
+                document.getElementById(`contact-${activeContactId}`).classList.remove('active');
+                document.getElementById(`contact-${activeContactId}`).setAttribute('aria-selected', 'false');
+            }
+            
+            activeContactId = id;
+            const activeContact = CHAT_DATA[id];
+
+            // Select new contact
+            document.getElementById(`contact-${id}`).classList.add('active');
+            document.getElementById(`contact-${id}`).setAttribute('aria-selected', 'true');
+            
+            currentChatHeader.textContent = activeContact.name;
+            messageInput.disabled = false;
+            sendButton.disabled = false;
+            
+            renderMessages(activeContact.messages);
+        }
+        
+        // 3. Render Messages in the Chat Window
+        function renderMessages(messages) {
+            messagesArea.innerHTML = '';
+            if (messages.length === 0) {
+                 messagesArea.innerHTML = '<div class="empty-chat-placeholder">You are now chatting with this contact. Send the first message!</div>';
+                 return;
+            }
+
+            messages.forEach(msg => {
+                const isSender = msg.sender === 'sender';
+                const msgElement = document.createElement('div');
+                msgElement.className = `message ${isSender ? 'sender' : 'receiver'}`;
+                msgElement.setAttribute('role', 'listitem');
+                msgElement.innerHTML = `
+                    <div class="bubble" tabindex="0">
+                        ${msg.text}
+                        <div style="font-size: 0.7em; color: ${isSender ? 'rgba(255,255,255,0.7)' : '#6c757d'}; margin-top: 5px; text-align: right;">${msg.time}</div>
+                    </div>
+                `;
+                messagesArea.appendChild(msgElement);
+            });
+            
+            // Scroll to bottom (Accessibility & UX)
+            messagesArea.scrollTop = messagesArea.scrollHeight;
+        }
+
+        // 4. Send Message Handler
+        function sendMessage() {
+            const text = messageInput.value.trim();
+            if (!text || !activeContactId) {
+                // Exception: Empty message or no active chat
+                return; 
+            }
+            
+            const newMessage = {
+                sender: 'sender',
+                text: text,
+                time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
+            };
+            
+            // Append message to simulated data
+            CHAT_DATA[activeContactId].messages.push(newMessage);
+            
+            // Re-render messages
+            renderMessages(CHAT_DATA[activeContactId].messages);
+            
+            // Clear input
+            messageInput.value = '';
+            
+            // Simulate a response after 2 seconds
+            setTimeout(() => {
+                const response = {
+                    sender: 'receiver',
+                    text: `(Auto-reply from ${CHAT_DATA[activeContactId].name}): Got your message! Coordinating next steps.`,
+                    time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
+                };
+                CHAT_DATA[activeContactId].messages.push(response);
+                renderMessages(CHAT_DATA[activeContactId].messages);
+                renderContactList(); // Update last message in contact list
+            }, 2000);
+        }
+
+        // --- Initialization and Event Listeners ---
+        document.addEventListener('DOMContentLoaded', function() {
+             // 1. Check Auth (Omitted for chat, assume user is logged in)
+
+             // 2. Render initial list
+             renderContactList();
+             
+             // 3. Check URL for pre-selecting a chat (e.g., from transaction page)
+             const urlParams = new URLSearchParams(window.location.search);
+             const sellerId = urlParams.get('sellerId'); 
+             const orderId = urlParams.get('orderId');
+             
+             if (sellerId) {
+                 // Simulate opening a new chat with the seller
+                 if (!CHAT_DATA[`seller-${sellerId}`]) {
+                    // Create a simulated chat entry for a new seller if needed
+                    CHAT_DATA[`seller-${sellerId}`] = { name: `Seller ID ${sellerId}`, messages: [] };
+                 }
+                 setActiveChat(sellerId === '1' ? 'seller1' : `seller-${sellerId}`);
+             } else if (orderId) {
+                 // Simulate a chat related to a specific order
+                 setActiveChat('buyer2'); // Default to buyer2 for demonstration
+             }
+             
+             // 4. Attach Event Listeners for Send
+             sendButton.addEventListener('click', sendMessage);
+             messageInput.addEventListener('keypress', function(e) {
+                 // Accessibility: Allow sending message with Enter key
+                 if (e.key === 'Enter') {
+                     e.preventDefault();
+                     sendMessage();
+                 }
+             });
+        });
+    </script>
+</body>
+</html>
